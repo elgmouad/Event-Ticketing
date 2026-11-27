@@ -444,3 +444,45 @@ Message envelope:
 ```
 
 Identifiers are abbreviated in the examples. Ordering is relied upon only within one partition, that is, for one key in one topic. Messages that repeatedly fail go to a dead-letter topic.
+
+## 10. Resilience and Security
+
+These are design requirements. They will be verified by tests as they are implemented.
+
+### 10.1 Resilience
+
+| Failure | Mechanism | Expected behaviour |
+|---|---|---|
+| Two customers request the last ticket | Conditional stock update in a transaction | Only one succeeds |
+| Provider is slow or down | Timeout, bounded retry with backoff, circuit breaker | Fast failure; the hold remains until expiry |
+| Provider outcome unknown | Idempotency key and status query | No double charge; payment stays pending until resolved |
+| Message delivered twice | Idempotent consumer | No repeated business effect |
+| Kafka unavailable | Transactional outbox | Changes are kept and published later |
+| Invalid message | Bounded retries and dead-letter topic | Other messages continue |
+| Payment succeeds too late | Compensating refund | No ticket, money refunded (simulated) |
+| `booking-service` unavailable on event page | Circuit breaker and fallback in composition | Event shown, availability unknown |
+| Service crashes | Health checks and container restart policy | Container restarted; an unhealthy state alone is not enough to restart it in Docker Compose |
+| VM or disk failure | Backups and infrastructure as code | **Outage.** A single VM is a single point of failure; no high availability |
+
+Circuit breaker states: **closed** (calls pass), **open** (calls fail immediately), **half-open** (limited trial calls). Thresholds will be set and justified through tests. A declined payment is a business result, not a technical failure.
+
+The expiry job is safe to run again. Expiry and confirmation of the same booking are serialized with optimistic locking.
+
+### 10.2 Security
+
+| Area | Control |
+|---|---|
+| Passwords | Salted adaptive hashing (BCrypt or Argon2id) |
+| Access tokens | Short-lived JWT signed with an asymmetric key; signature, issuer, audience and expiry verified by each service |
+| Refresh tokens | `HttpOnly`, `Secure`, `SameSite` cookie; rotation and revocation; only a hash stored |
+| CSRF | Protection on cookie-based refresh and logout endpoints |
+| Role changes | The new role appears in the next access token; revoking access takes effect when the current token expires |
+| Authorization | Role **and** resource ownership checked in the service, not only in the gateway |
+| Abuse | Rate limiting on sign in, registration and booking |
+| Input | Server-side validation and parameterized queries |
+| Network | Only web ports are public; administration access restricted; databases, Kafka and internal tools are not exposed |
+| Secrets | Not in Git; GitHub Secrets for pipelines; injected at runtime |
+| CI/CD identity | Least privilege; short-lived federated credentials preferred if the subscription allows them |
+| Supply chain | Dependency and image scanning; minimal non-root images |
+| Logging | Structured JSON with correlation ID; no passwords, tokens or unnecessary personal data |
+| Privacy (GDPR) | Data minimization, synthetic data for demos, EU region. Choosing an EU region **alone does not make the application GDPR compliant**; external services also need review |
