@@ -242,3 +242,40 @@ A distinction matters here: some characteristics are provided by the **cloud pla
 ### 4.3 How Elasticity Will Be Evaluated
 
 Load tests in Milestone 5 will measure throughput, p95 and p99 latency, error rate and resource usage. The results will show where the single-VM design stops scaling.
+
+## 5. NIST SP 500-292 Reference Architecture
+
+Reference: [NIST SP 500-292, NIST Cloud Computing Reference Architecture](https://www.nist.gov/publications/nist-cloud-computing-reference-architecture).
+
+### 5.1 Actor Mapping
+
+The course statement names the roles Consumer, Provider, Broker, Auditor and *Operator*. The NIST document names five actors, and the one that corresponds to the network operator is the **Cloud Carrier**. This mapping is used below.
+
+| NIST actor | In this project | Responsibilities |
+|---|---|---|
+| **Cloud Consumer** | The project team as consumer of Azure IaaS. Organizers and customers as consumers of the platform | Use services, configure what they control, pay or consume budget |
+| **Cloud Provider** | Microsoft Azure for IaaS. The project team for the ticketing SaaS. GitHub for repository, CI/CD and registry services | Operate the offered service and meet its terms |
+| **Cloud Carrier** (*Operator*) | Internet service providers and network operators between users and the Azure region | Provide connectivity and transport |
+| **Cloud Broker** | **None.** Services are consumed directly | A broker could aggregate or arbitrate between providers in a future multi-cloud scenario |
+| **Cloud Auditor** | **No auditor is engaged.** Azure is assessed by independent third parties at provider level | Assess security, privacy and performance independently. Academic grading is not a cloud audit, and provider certifications do not certify our application |
+
+### 5.2 Shared Responsibility (IaaS)
+
+| Azure | Project team |
+|---|---|
+| Data centers, hardware, physical network, virtualization | Operating system patching, network rules, identities and keys, containers, application code, data |
+
+### 5.3 Economic Impact
+
+| Aspect | Impact |
+|---|---|
+| **CapEx to OpEx** | No hardware purchase; cost follows resource usage |
+| **Available budget** | 90 USD Azure for Students credit shown in the portal on 26 November 2026 |
+| **Candidate VM** | `D4as_v4` (4 vCPU, 16 GiB), Belgium Central: 151.84 USD per month shown in the portal on 26 November 2026. **Quota not yet verified** |
+| **Always on** | The compute price alone would use 90 USD in about 18 days |
+| **On demand** | 40 hours cost about 8.32 USD of compute (730-hour month) |
+| **Other costs** | Disks, public IP address and data transfer are billed separately. Disks and addresses can cost money while the VM is deallocated |
+| **For organizers** | A shared platform avoids each organizer running a separate system. No saving has been measured |
+| **Lock-in** | Containers, Kafka and PostgreSQL are portable. Terraform code for Azure resources would need rewriting for another provider |
+
+**Cost controls:** deallocate the VM after each session, destroy unused infrastructure with Terraform, configure budget alerts and review costs weekly.
