@@ -140,7 +140,7 @@ As a **developer**, I want **service skeletons with configuration, discovery and
 
 As a **customer**, I want **to request the organizer role and have an administrator review it**, so that **only approved accounts can publish events**.
 
-**Priority:** Must · **Use cases:** UC-08, UC-13 · **Business rules:** BR-13 · **Depends on:** US-05
+**Priority:** Should · **Use cases:** UC-08, UC-13 · **Business rules:** BR-13 · **Depends on:** US-05
 
 **Acceptance criteria**
 
@@ -161,10 +161,11 @@ As a **customer**, I want **to request the organizer role and have an administra
 
 As an **organizer**, I want **to create, edit and publish an event with ticket categories**, so that **customers can discover it**.
 
-**Priority:** Must · **Use cases:** UC-09, UC-10 · **Business rules:** BR-09, BR-11 · **Depends on:** US-07
+**Priority:** Must · **Use cases:** UC-09, UC-10 · **Business rules:** BR-09, BR-11 · **Depends on:** US-05
 
 **Acceptance criteria**
 
+- [ ] Until US-07 is delivered, a demo organizer account can be provided by seed data
 - [ ] A new event is a DRAFT
 - [ ] Only the owner can edit or publish it
 - [ ] Publication requires complete data and a future date
@@ -249,7 +250,7 @@ As a **customer**, I want **unfinished holds to expire automatically**, so that 
 
 As a **customer**, I want **to see my bookings and cancel a hold or a free booking**, so that **I stay in control of my seats**.
 
-**Priority:** Must · **Use cases:** UC-06, UC-07 · **Business rules:** BR-06, BR-08 · **Depends on:** US-10
+**Priority:** Should · **Use cases:** UC-06, UC-07 · **Business rules:** BR-06, BR-08 · **Depends on:** US-10
 
 **Acceptance criteria**
 
@@ -357,7 +358,7 @@ As a **customer**, I want **to be refunded when I cancel or when my payment succ
 
 As an **organizer**, I want **to cancel my published event**, so that **customers are informed in their bookings and refunded**.
 
-**Priority:** Must · **Use cases:** UC-11 · **Business rules:** BR-09, BR-12 · **Depends on:** US-16
+**Priority:** Should · **Use cases:** UC-11 · **Business rules:** BR-09, BR-12 · **Depends on:** US-16
 
 **Acceptance criteria**
 
@@ -423,7 +424,7 @@ As an **operator**, I want **a successful CI run on main to deploy the new image
 
 As a **customer**, I want **clear and fast behaviour when payment or availability fails**, so that **one failure does not block the whole platform**.
 
-**Priority:** Must · **Use cases:** UC-01, UC-05 · **Business rules:** - · **Depends on:** US-15
+**Priority:** Should · **Use cases:** UC-01, UC-05 · **Business rules:** - · **Depends on:** US-15
 
 **Acceptance criteria**
 
@@ -468,7 +469,7 @@ As an **operator**, I want **security controls on authentication, network and de
 
 As an **organizer**, I want **to see held and confirmed tickets and revenue per category**, so that **I can monitor my event**.
 
-**Priority:** Should · **Use cases:** UC-12, UC-06 · **Business rules:** BR-09 · **Depends on:** US-15
+**Priority:** Could · **Use cases:** UC-12, UC-06 · **Business rules:** BR-09 · **Depends on:** US-15
 
 **Acceptance criteria**
 

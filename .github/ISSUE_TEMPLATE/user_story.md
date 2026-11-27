@@ -27,7 +27,7 @@ As a **[role]**, I want **[action]**, so that **[benefit]**.
 - Use cases:
 - Business rules:
 - Milestone:
-- Priority: Must / Should / Could
+- Priority (MoSCoW): Must have / Should have / Could have
 - Depends on:
 
 ## Definition of Done
