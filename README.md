@@ -9,19 +9,72 @@ A cloud-native application to publish university events and conferences and to b
 ## Table of Contents
 
 - [1. Domain Description](#1-domain-description)
+  - [1.1 Context](#11-context)
+  - [1.2 Problem](#12-problem)
+  - [1.3 Proposed Solution](#13-proposed-solution)
+  - [1.4 Scope](#14-scope)
+  - [1.5 Project Objectives](#15-project-objectives)
+  - [1.6 Target Users and Value](#16-target-users-and-value)
+  - [1.7 Core Business Capabilities](#17-core-business-capabilities)
 - [2. Business Context](#2-business-context)
+  - [2.1 System Context Diagram](#21-system-context-diagram)
+  - [2.2 Actors](#22-actors)
+  - [2.3 Business Rules](#23-business-rules)
+  - [2.4 Business Logic: Booking Lifecycle](#24-business-logic-booking-lifecycle)
 - [3. Use Cases](#3-use-cases)
+  - [3.1 Use Case Diagram](#31-use-case-diagram)
+  - [3.2 Use Case Overview](#32-use-case-overview)
+  - [3.3 Use Case Descriptions](#33-use-case-descriptions)
 - [4. Business Processes (BPMN)](#4-business-processes-bpmn)
+  - [4.1 Notation](#41-notation)
+  - [4.2 Ticket Booking and Payment](#42-ticket-booking-and-payment)
+  - [4.3 Event Cancellation](#43-event-cancellation)
 - [5. NIST SP 800-145 Analysis](#5-nist-sp-800-145-analysis)
+  - [5.1 Essential Characteristics](#51-essential-characteristics)
+  - [5.2 Service and Deployment Models](#52-service-and-deployment-models)
+  - [5.3 How Elasticity Will Be Evaluated](#53-how-elasticity-will-be-evaluated)
 - [6. NIST SP 500-292 Reference Architecture](#6-nist-sp-500-292-reference-architecture)
+  - [6.1 Actor Mapping](#61-actor-mapping)
+  - [6.2 Shared Responsibility (IaaS)](#62-shared-responsibility-iaas)
+  - [6.3 Economic Impact](#63-economic-impact)
 - [7. Architecture](#7-architecture)
+  - [7.1 Component Diagram](#71-component-diagram)
+  - [7.2 Architecture Overview](#72-architecture-overview)
+  - [7.3 Cloud Design Patterns](#73-cloud-design-patterns)
+  - [7.4 Gateway Routing](#74-gateway-routing)
 - [8. Control Plane](#8-control-plane)
+  - [8.1 Control Plane Diagram](#81-control-plane-diagram)
+  - [8.2 Plane Responsibilities](#82-plane-responsibilities)
+  - [8.3 Configuration and Secrets](#83-configuration-and-secrets)
 - [9. Main Flows](#9-main-flows)
+  - [9.1 Booking and Payment (happy path)](#91-booking-and-payment-happy-path)
+  - [9.2 Compensation](#92-compensation)
+  - [9.3 Event Publication and Cancellation](#93-event-publication-and-cancellation)
+  - [9.4 Authentication](#94-authentication)
 - [10. Component Catalogue and Communication](#10-component-catalogue-and-communication)
+  - [10.1 Component Catalogue](#101-component-catalogue)
+  - [10.2 Communication Protocols](#102-communication-protocols)
+  - [10.3 Kafka Topics](#103-kafka-topics)
 - [11. Resilience and Security](#11-resilience-and-security)
+  - [11.1 Resilience](#111-resilience)
+  - [11.2 Security](#112-security)
 - [12. Architecture Decisions](#12-architecture-decisions)
+  - [12.1 Decision Records](#121-decision-records)
+  - [12.2 Key Decisions Explained](#122-key-decisions-explained)
 - [13. REST API Specification](#13-rest-api-specification)
+  - [13.1 Conventions](#131-conventions)
+  - [13.2 Response Codes Used](#132-response-codes-used)
+  - [13.3 Authentication API (`auth-service`)](#133-authentication-api-auth-service)
+  - [13.4 Event API (`event-service`)](#134-event-api-event-service)
+  - [13.5 Booking API (`booking-service`)](#135-booking-api-booking-service)
+  - [13.6 Payment Interface (`payment-service`)](#136-payment-interface-payment-service)
+  - [13.7 Operational Endpoints](#137-operational-endpoints)
 - [14. Project Management](#14-project-management)
+  - [14.1 Milestones](#141-milestones)
+  - [14.2 Branching Strategy](#142-branching-strategy)
+  - [14.3 Commit Convention](#143-commit-convention)
+  - [14.4 Work Tracking](#144-work-tracking)
+  - [14.5 Repository Layout](#145-repository-layout)
 
 ## 1. Domain Description
 
@@ -65,6 +118,33 @@ Payments are **simulated**. The platform never collects card or bank data.
 | Organizer approval by an administrator | Seat maps and real payment gateway |
 
 Health checks, structured logs and security controls are engineering requirements and are not removed by this scope.
+
+### 1.5 Project Objectives
+
+| Type | Objective |
+|---|---|
+| Business | Sell or distribute limited seats fairly and without overselling |
+| Business | Give customers and organizers a clear and consistent booking status |
+| Technical | Build independently deployable services with explicit data ownership |
+| Technical | Practise resilience, event-driven integration and observability |
+| Operational | Reproduce the infrastructure and the delivery process from code |
+
+### 1.6 Target Users and Value
+
+| User | Value delivered |
+|---|---|
+| Customer | A seat is guaranteed while the hold is valid, and the booking status is always visible |
+| Organizer | Capacity is enforced automatically and sales can be followed per category |
+| Administrator | Only approved accounts can publish events |
+
+### 1.7 Core Business Capabilities
+
+| Capability | Owning service |
+|---|---|
+| Identity and access | `auth-service` |
+| Event catalogue and lifecycle | `event-service` |
+| Inventory and bookings | `booking-service` |
+| Payments and refunds | `payment-service` |
 
 ## 2. Business Context
 
@@ -495,9 +575,13 @@ Paths are shown without the `/api/v1` prefix. The most specific route is evaluat
 
 ## 8. Control Plane
 
+### 8.1 Control Plane Diagram
+
 ![Control plane diagram](docs/img/06-control-plane.svg)
 
 Editable source: [`control_plane.py`](docs/diagram/src/control_plane.py)
+
+### 8.2 Plane Responsibilities
 
 In this document, the **data plane** carries business requests and events. The other planes configure, deliver and observe it.
 
@@ -506,6 +590,8 @@ In this document, the **data plane** carries business requests and events. The o
 | **Runtime control** | `config-service`, `discovery-service`, configuration repository | Provide configuration and service locations |
 | **Delivery** | GitHub, GitHub Actions, container registry, Terraform | Build, test, publish, provision and deploy |
 | **Observability** | Health endpoints, JSON logs, Prometheus, Grafana, OpenTelemetry Collector | Show the state and behaviour of the system |
+
+### 8.3 Configuration and Secrets
 
 Secrets are **never** stored in the configuration repository. They are injected at deployment time. Services fail at startup if mandatory configuration is missing.
 
@@ -652,6 +738,8 @@ The expiry job is safe to run again. Expiry and confirmation of the same booking
 
 ## 12. Architecture Decisions
 
+### 12.1 Decision Records
+
 Each record states the decision, the alternative and the trade-off. **Proposed** means open to discussion before implementation.
 
 | ID | Status | Decision | Alternative | Rationale | Trade-off |
@@ -670,6 +758,23 @@ Each record states the decision, the alternative and the trade-off. **Proposed**
 | ADR-012 | Proposed | Docker Compose on one Azure VM, provisioned with Terraform | AKS or another orchestrator | Affordable and understandable | No automatic elasticity or high availability |
 | ADR-013 | Proposed | Prometheus and Grafana; JSON logs | Managed monitoring | Open source and portable | Self-operated, uses VM resources |
 | ADR-014 | Proposed | OpenTelemetry Collector as sidecar | Direct export | Demonstrates the sidecar pattern | One more container for one service |
+
+### 12.2 Key Decisions Explained
+
+#### Service Boundaries (ADR-001, ADR-011)
+Boundaries follow **bounded contexts**: identity, event catalogue, booking and payment. Each service is the single writer of its data. Cross-service queries use **API composition** or a local **replica** built from events, never a shared table.
+
+#### Distributed Consistency (ADR-008, ADR-009)
+A two-phase commit is avoided. The system combines **local ACID transactions**, an **orchestrated saga** with compensating actions, a **transactional outbox** and **idempotent consumers**. Delivery is **at-least-once**, and the overall model is **eventual consistency**. Ticket stock is the exception that needs **strong consistency**, so it stays inside one service and one database.
+
+#### Command and Query Separation (ADR-010)
+The booking aggregate is the **consistency boundary**. Its events are the source of truth for booking history; **projections** can be rebuilt from them. Event schemas are **versioned**. The cost is extra complexity and temporarily stale read models.
+
+#### Deployment Target (ADR-012)
+One virtual machine keeps cost and operations understandable. It is a **single point of failure**. Stateless services and externalized state keep a later move to a container orchestrator possible, but that migration would still require work.
+
+#### Edge and Security (ADR-004)
+The gateway handles **cross-cutting concerns** such as routing and rate limiting. Services still enforce authorization themselves (**defence in depth**). Asymmetric token signatures let services verify tokens without holding the signing key.
 
 ## 13. REST API Specification
 
@@ -910,7 +1015,7 @@ The Issue template, Pull Request template, backlog and project board are the nex
 .
 ├── README.md
 ├── docs/
-│   ├── diagram/     Mermaid sources
+│   ├── diagram/     Diagram sources (.bpmn, .mmd, src/*.py)
 │   ├── img/         SVG exports
 │   └── backlog/     Backlog and user stories
 └── (added in later milestones)
