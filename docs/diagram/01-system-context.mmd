@@ -1,0 +1,14 @@
+flowchart TB
+    visitor(["Visitor"])
+    customer(["Customer"])
+    organizer(["Organizer"])
+    admin(["Administrator"])
+    system["Event Ticketing Platform<br/>(system in scope)"]
+    pay["Payment Provider<br/>(simulated external system)"]
+
+    visitor -->|"Browses published events"| system
+    customer -->|"Books, pays and manages tickets"| system
+    organizer -->|"Manages events and follows sales"| system
+    admin -->|"Approves organizer requests"| system
+    system -->|"Charge and refund requests"| pay
+    pay -->|"Payment results"| system
