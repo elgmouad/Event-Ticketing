@@ -434,7 +434,9 @@ The course statement names the roles Consumer, Provider, Broker, Auditor and *Op
 
 ![Component diagram](docs/img/05-components.svg)
 
-Source: [`05-components.mmd`](docs/diagram/05-components.mmd). For readability, configuration, discovery and monitoring are shown in the control plane diagram.
+Editable source: [`components.py`](docs/diagram/src/components.py).
+
+The diagram is organized in layers: edge, domain services, persistence and messaging, with the control and observability planes on the side. To stay readable, configuration, registration and metrics links are drawn once for all services.
 
 ### 7.2 Architecture Overview
 
@@ -479,11 +481,23 @@ Packages are added only when needed. `booking-service` also separates its comman
 - The **query side** builds read models (my bookings, availability, sales). They are **eventually consistent** and are never used to decide whether stock exists.
 - Event sourcing is limited to bookings. The other services use ordinary persistence.
 
+### 7.4 Gateway Routing
+
+Paths are shown without the `/api/v1` prefix. The most specific route is evaluated first.
+
+| Priority | Path | Target |
+|---|---|---|
+| 1 | `/events/{id}/details` | Composition inside `api-gateway` |
+| 2 | `/organizer/events/{eventId}/sales` | `booking-service` |
+| 3 | `/auth/**`, `/admin/**` | `auth-service` |
+| 4 | `/events/**`, `/organizer/events` | `event-service` |
+| 5 | `/bookings/**`, `/availability/**` | `booking-service` |
+
 ## 8. Control Plane
 
 ![Control plane diagram](docs/img/06-control-plane.svg)
 
-Source: [`06-control-plane.mmd`](docs/diagram/06-control-plane.mmd)
+Editable source: [`control_plane.py`](docs/diagram/src/control_plane.py)
 
 In this document, the **data plane** carries business requests and events. The other planes configure, deliver and observe it.
 
@@ -538,20 +552,21 @@ Source: [`10-flow-authentication.mmd`](docs/diagram/10-flow-authentication.mmd)
 
 ### 10.1 Component Catalogue
 
-| Component | Technology (proposed) | Role in the application | Owns data |
-|---|---|---|---|
-| `web-app` | Angular, Nginx | User interface, TLS termination, reverse proxy | None |
-| `api-gateway` | Spring Cloud Gateway | Routing, first token check, rate limiting, CORS policy, event details composition | None |
-| `auth-service` | Spring Boot, Spring Security | Accounts, credentials, tokens, roles, organizer requests | `auth_db`: users, refresh tokens, requests |
-| `event-service` | Spring Boot | Event catalogue and lifecycle `DRAFT`, `PUBLISHED`, `CANCELLED` | `event_db`: events, categories, outbox |
-| `booking-service` | Spring Boot | Stock, holds, expiry, booking lifecycle, saga, read models | `booking_db`: event store, inventory, projections, outbox |
-| `payment-service` | Spring Boot, Resilience4j | Simulated charges and refunds, idempotency | `payment_db`: payments, refunds, outbox, processed messages |
-| Payment provider simulator | Small stub application | Reproduces approval, refusal, delay and failure | Simulated provider state |
-| `config-service` | Spring Cloud Config Server | Centralized configuration from Git | Configuration repository |
-| `discovery-service` | Netflix Eureka | Service registry | In-memory registry |
-| Apache Kafka | KRaft mode | Durable event transport | Topic logs |
-| PostgreSQL | PostgreSQL | Persistence on a persistent volume | Four logical databases |
-| Prometheus and Grafana | Open source | Metrics collection and dashboards | Metric series, dashboards |
+| Component | Technology (proposed) | Port (proposed) | Role in the application | Owns data |
+|---|---|---|---|---|
+| `web-app` | Angular, Nginx | 443, 80 (public) | User interface, TLS termination, reverse proxy | None |
+| `api-gateway` | Spring Cloud Gateway | 8080 | Routing, first token check, rate limiting, CORS policy, event details composition | None |
+| `auth-service` | Spring Boot, Spring Security | 8081 | Accounts, credentials, tokens, roles, organizer requests | `auth_db`: users, refresh tokens, requests |
+| `event-service` | Spring Boot | 8082 | Event catalogue and lifecycle `DRAFT`, `PUBLISHED`, `CANCELLED` | `event_db`: events, categories, outbox |
+| `booking-service` | Spring Boot | 8083 | Stock, holds, expiry, booking lifecycle, saga, read models | `booking_db`: event store, inventory, projections, outbox |
+| `payment-service` | Spring Boot, Resilience4j | 8084 | Simulated charges and refunds, idempotency | `payment_db`: payments, refunds, outbox, processed messages |
+| Payment provider simulator | Small stub application | 8090 | Reproduces approval, refusal, delay and failure | Simulated provider state |
+| `config-service` | Spring Cloud Config Server | 8888 | Centralized configuration from Git | Configuration repository |
+| `discovery-service` | Netflix Eureka | 8761 | Service registry | In-memory registry |
+| Apache Kafka | KRaft mode | 9092 | Durable event transport | Topic logs |
+| PostgreSQL | PostgreSQL | 5432 | Persistence on a persistent volume | Four logical databases |
+| Prometheus and Grafana | Open source | 9090, 3000 | Metrics collection and dashboards | Metric series, dashboards |
+| OpenTelemetry Collector | OpenTelemetry | 4318 | Sidecar that receives the telemetry of `payment-service` | None |
 
 ### 10.2 Communication Protocols
 
