@@ -330,3 +330,58 @@ Packages are added only when needed. `booking-service` also separates its comman
 - Ticket stock is a transactional table in the same database. **Stock update, event append and outbox record are committed in one local transaction.** A conditional update prevents overselling.
 - The **query side** builds read models (my bookings, availability, sales). They are **eventually consistent** and are never used to decide whether stock exists.
 - Event sourcing is limited to bookings. The other services use ordinary persistence.
+
+## 7. Control Plane
+
+![Control plane diagram](docs/img/06-control-plane.svg)
+
+Source: [`06-control-plane.mmd`](docs/diagram/06-control-plane.mmd)
+
+In this document, the **data plane** carries business requests and events. The other planes configure, deliver and observe it.
+
+| Plane | Components | Responsibility |
+|---|---|---|
+| **Runtime control** | `config-service`, `discovery-service`, configuration repository | Provide configuration and service locations |
+| **Delivery** | GitHub, GitHub Actions, container registry, Terraform | Build, test, publish, provision and deploy |
+| **Observability** | Health endpoints, JSON logs, Prometheus, Grafana, OpenTelemetry Collector | Show the state and behaviour of the system |
+
+Secrets are **never** stored in the configuration repository. They are injected at deployment time. Services fail at startup if mandatory configuration is missing.
+
+## 8. Main Flows
+
+### 8.1 Booking and Payment (happy path)
+
+![Booking and payment flow](docs/img/07-flow-booking-payment.svg)
+
+Source: [`07-flow-booking-payment.mmd`](docs/diagram/07-flow-booking-payment.mmd)
+
+1. The customer requests tickets. `booking-service` reserves stock and records the event in one transaction.
+2. The customer starts checkout and immediately receives `202 Accepted`.
+3. The payment request is published through the outbox.
+4. `payment-service` charges the provider using an idempotency key.
+5. The result returns as an event and the booking is confirmed.
+6. The web application polls the booking until its status changes.
+
+### 8.2 Compensation
+
+![Compensation flow](docs/img/08-flow-compensation.svg)
+
+Source: [`08-flow-compensation.mmd`](docs/diagram/08-flow-compensation.mmd)
+
+A saga does not roll back. It applies **compensating actions**: release stock or request a refund. If the provider outcome is **unknown** (for example a timeout after the request was sent), the payment is not reported as unavailable and is not blindly retried: `payment-service` first queries the provider with the same idempotency key.
+
+### 8.3 Event Publication and Cancellation
+
+![Event publication and cancellation flow](docs/img/09-flow-event-publication.svg)
+
+Source: [`09-flow-event-publication.mmd`](docs/diagram/09-flow-event-publication.mmd)
+
+Publication and cancellation propagate asynchronously, so other services converge after a short delay.
+
+### 8.4 Authentication
+
+![Authentication flow](docs/img/10-flow-authentication.svg)
+
+Source: [`10-flow-authentication.mmd`](docs/diagram/10-flow-authentication.mmd)
+
+`auth-service` signs short-lived access tokens with a private key. Each service verifies them with the public key and applies its own role and ownership checks.
