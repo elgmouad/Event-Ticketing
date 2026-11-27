@@ -173,11 +173,43 @@ Start at the black dot and follow transition **1**. The numbers identify transit
 
 ### 3.1 Use Case Diagram
 
-![Use case diagram](docs/img/04-use-cases.svg)
+![UML use case diagram](docs/img/04-use-cases.svg)
 
-Source: [`04-use-cases.mmd`](docs/diagram/04-use-cases.mmd). Mermaid has no native UML use case notation, so the diagram is drawn as a flowchart. An organizer also holds the Customer role and can perform its use cases.
+Editable source: [`use_cases.py`](docs/diagram/src/use_cases.py)
 
-### 3.2 Use Case Descriptions
+#### Notation and Relationships
+
+| Element | Meaning in this diagram |
+|---|---|
+| Stick figure | Actor, outside the system boundary |
+| Ellipse | Use case, inside the system boundary |
+| Solid line | Association between an actor and a use case |
+| Solid line with hollow triangle | Actor generalization: Organizer specializes Customer; Customer and Administrator specialize Account Holder |
+| Dashed arrow `«extend»` | **UC-15 Refund a payment** adds conditional behaviour to UC-05, UC-07 and UC-11. The arrow points to the base use case |
+
+Authentication is a **precondition** of protected use cases, so it is not drawn as an `«include»` of each of them.
+
+### 3.2 Use Case Overview
+
+| ID | Use case | Primary actor | Goal |
+|---|---|---|---|
+| UC-01 | Browse events | Visitor, Customer | Find an event |
+| UC-02 | Register | Visitor | Obtain an account |
+| UC-03 | Sign in and sign out | Account Holder | Open or close a session |
+| UC-04 | Hold tickets | Customer | Reserve tickets temporarily |
+| UC-05 | Check out | Customer | Confirm a booking |
+| UC-06 | View my bookings | Customer | Follow own bookings |
+| UC-07 | Cancel a booking | Customer | Give tickets back |
+| UC-08 | Request organizer role | Customer | Become an organizer |
+| UC-09 | Create or edit an event | Organizer | Prepare an event |
+| UC-10 | Publish an event | Organizer | Open an event for booking |
+| UC-11 | Cancel an event | Organizer | Stop an event |
+| UC-12 | Follow sales | Organizer | Monitor an event |
+| UC-13 | Review organizer requests | Administrator | Control who organizes |
+| UC-14 | Expire unpaid holds | Scheduler | Return unused tickets to stock |
+| UC-15 | Refund a payment | Extension; Payment Provider as secondary actor | Return a simulated payment |
+
+### 3.3 Use Case Descriptions
 
 #### UC-01 Browse events
 - **Actors:** Visitor, Customer
@@ -194,7 +226,7 @@ Source: [`04-use-cases.mmd`](docs/diagram/04-use-cases.mmd). Mermaid has no nati
 - **Postconditions:** The account exists. The password is stored only as a salted hash.
 
 #### UC-03 Sign in and sign out
-- **Actors:** Visitor (signing in), Customer, Organizer, Administrator
+- **Actor:** Account Holder (Customer, Organizer, Administrator)
 - **Preconditions:** An active account exists.
 - **Main flow:** The user submits credentials and receives a session. On sign out, the refresh token is revoked.
 - **Alternative flows:** Wrong credentials: a generic error is returned. Too many attempts: further attempts are temporarily limited.
@@ -224,7 +256,7 @@ Source: [`04-use-cases.mmd`](docs/diagram/04-use-cases.mmd). Mermaid has no nati
 #### UC-07 Cancel a booking
 - **Actors:** Customer, Payment Provider
 - **Preconditions:** The customer owns a `HELD` or `CONFIRMED` booking; the event has not started.
-- **Main flow:** The customer cancels. Tickets are released. A paid, confirmed booking enters `REFUND_PENDING`, then `REFUNDED`.
+- **Main flow:** The customer cancels. Tickets are released. A paid, confirmed booking is refunded (extension UC-15).
 - **Alternative flows:** Cancellation is not allowed while payment is pending or after the event starts. A failed refund stays pending and is retried.
 - **Postconditions:** The tickets are available again.
 
@@ -269,6 +301,21 @@ Source: [`04-use-cases.mmd`](docs/diagram/04-use-cases.mmd). Mermaid has no nati
 - **Main flow:** The administrator approves or rejects a pending request. On approval, the `ORGANIZER` role is added and applies to the next access token issued.
 - **Alternative flows:** An already processed request cannot be processed again.
 - **Postconditions:** The decision is recorded.
+
+#### UC-14 Expire unpaid holds
+- **Actor:** Scheduler
+- **Preconditions:** A `HELD` or `PAYMENT_PENDING` booking has reached its deadline.
+- **Main flow:** The scheduler marks the booking `EXPIRED` and releases its tickets.
+- **Alternative flows:** The booking was confirmed or cancelled at the same moment: the concurrent update is detected and nothing is released twice.
+- **Postconditions:** The tickets are available again.
+
+#### UC-15 Refund a payment
+- **Actor:** Payment Provider (secondary)
+- **Type:** Extension of UC-05, UC-07 and UC-11
+- **Conditions:** Payment succeeds after the booking expired or was cancelled; a paid booking is cancelled; or a cancelled event has paid bookings.
+- **Main flow:** The booking enters `REFUND_PENDING`. The payment service requests a refund once per payment and the booking becomes `REFUNDED`.
+- **Alternative flows:** If the refund fails, the booking stays `REFUND_PENDING` and the operation is retried with the same idempotency key.
+- **Postconditions:** The simulated amount is refunded exactly once from a business point of view.
 
 ## 4. NIST SP 800-145 Analysis
 
