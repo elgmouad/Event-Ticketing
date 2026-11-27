@@ -113,3 +113,104 @@ Source: [`03-booking-lifecycle.mmd`](docs/diagram/03-booking-lifecycle.mmd)
 | `REFUNDED` | Refund completed | No |
 
 `EXPIRED` and `CANCELLED` are final unless a late payment success arrives, which starts a refund.
+
+## 3. Use Cases
+
+### 3.1 Use Case Diagram
+
+![Use case diagram](docs/img/04-use-cases.svg)
+
+Source: [`04-use-cases.mmd`](docs/diagram/04-use-cases.mmd). Mermaid has no native UML use case notation, so the diagram is drawn as a flowchart. An organizer also holds the Customer role and can perform its use cases.
+
+### 3.2 Use Case Descriptions
+
+#### UC-01 Browse events
+- **Actors:** Visitor, Customer
+- **Preconditions:** None
+- **Main flow:** The actor lists published events, searches or filters them, and opens one to see its details, ticket categories and availability.
+- **Alternative flows:** No result: an empty list is shown. Availability cannot be obtained: event details are shown and availability is marked as unknown.
+- **Postconditions:** No data is changed.
+
+#### UC-02 Register
+- **Actor:** Visitor
+- **Preconditions:** The email address is not already registered.
+- **Main flow:** The visitor provides name, email and password. The system validates them and creates a `CUSTOMER` account.
+- **Alternative flows:** Invalid data or unavailable email: registration is refused with an explanation.
+- **Postconditions:** The account exists. The password is stored only as a salted hash.
+
+#### UC-03 Sign in and sign out
+- **Actors:** Visitor (signing in), Customer, Organizer, Administrator
+- **Preconditions:** An active account exists.
+- **Main flow:** The user submits credentials and receives a session. On sign out, the refresh token is revoked.
+- **Alternative flows:** Wrong credentials: a generic error is returned. Too many attempts: further attempts are temporarily limited.
+- **Postconditions:** A session is created or revoked.
+
+#### UC-04 Hold tickets
+- **Actor:** Customer
+- **Preconditions:** Signed in; the event is published; no other active hold (BR-04).
+- **Main flow:** The customer selects a category and a quantity. The system reserves the tickets for 10 minutes.
+- **Alternative flows:** Not enough tickets: the request is refused. Simultaneous requests: only those that fit the remaining stock succeed (BR-01).
+- **Postconditions:** A booking exists in `HELD`.
+
+#### UC-05 Check out
+- **Actors:** Customer, Payment Provider
+- **Preconditions:** The customer owns a `HELD` booking that has not expired.
+- **Main flow:** The customer starts checkout. A paid booking is processed asynchronously and becomes `CONFIRMED` when payment succeeds. A free booking is confirmed immediately.
+- **Alternative flows:** Declined: `REJECTED`, tickets released. Provider unavailable with no charge made: back to `HELD`, the customer may retry. Late success: refund (BR-07).
+- **Postconditions:** The booking reaches a consistent state.
+
+#### UC-06 View my bookings
+- **Actor:** Customer
+- **Preconditions:** Signed in.
+- **Main flow:** The customer lists their bookings and opens one to see status and history.
+- **Alternative flows:** Access to another customer's booking is refused.
+- **Postconditions:** No data is changed.
+
+#### UC-07 Cancel a booking
+- **Actors:** Customer, Payment Provider
+- **Preconditions:** The customer owns a `HELD` or `CONFIRMED` booking; the event has not started.
+- **Main flow:** The customer cancels. Tickets are released. A paid, confirmed booking enters `REFUND_PENDING`, then `REFUNDED`.
+- **Alternative flows:** Cancellation is not allowed while payment is pending or after the event starts. A failed refund stays pending and is retried.
+- **Postconditions:** The tickets are available again.
+
+#### UC-08 Request organizer role
+- **Actor:** Customer
+- **Preconditions:** Signed in, no pending request.
+- **Main flow:** The customer submits a request with a short justification.
+- **Alternative flows:** A second pending request is refused.
+- **Postconditions:** The request is `PENDING`.
+
+#### UC-09 Create or edit an event
+- **Actor:** Organizer
+- **Preconditions:** Signed in as organizer; for editing, owner of an event that is not cancelled.
+- **Main flow:** The organizer enters title, description, type, venue, start date and ticket categories. A new event is a `DRAFT`.
+- **Alternative flows:** Invalid data or a change that breaks BR-11 is refused. A concurrent edit is detected and must be retried.
+- **Postconditions:** The event is saved.
+
+#### UC-10 Publish an event
+- **Actor:** Organizer
+- **Preconditions:** Owner of a complete `DRAFT` event with a future date.
+- **Main flow:** The organizer publishes the event. Ticket inventory is then created asynchronously.
+- **Alternative flows:** Until inventory exists, availability is shown as unknown and booking is not possible.
+- **Postconditions:** The event is `PUBLISHED` and visible.
+
+#### UC-11 Cancel an event
+- **Actors:** Organizer, Payment Provider
+- **Preconditions:** Owner of a published event that has not started.
+- **Main flow:** The organizer confirms. Sales are closed, bookings are cancelled and paid ones are refunded (BR-12).
+- **Alternative flows:** Refunds that fail are retried and remain visible as pending. A booking made before the cancellation reaches the booking service is also cancelled.
+- **Postconditions:** The event is `CANCELLED`.
+
+#### UC-12 Follow sales
+- **Actor:** Organizer
+- **Preconditions:** Owner of the event.
+- **Main flow:** The organizer sees held and confirmed tickets and simulated revenue per category.
+- **Alternative flows:** Figures may be a few seconds behind the latest changes.
+- **Postconditions:** No data is changed.
+
+#### UC-13 Review organizer requests
+- **Actor:** Administrator
+- **Preconditions:** Signed in as administrator.
+- **Main flow:** The administrator approves or rejects a pending request. On approval, the `ORGANIZER` role is added and applies to the next access token issued.
+- **Alternative flows:** An already processed request cannot be processed again.
+- **Postconditions:** The decision is recorded.
