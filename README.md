@@ -507,3 +507,185 @@ Each record states the decision, the alternative and the trade-off. **Proposed**
 | ADR-012 | Proposed | Docker Compose on one Azure VM, provisioned with Terraform | AKS or another orchestrator | Affordable and understandable | No automatic elasticity or high availability |
 | ADR-013 | Proposed | Prometheus and Grafana; JSON logs | Managed monitoring | Open source and portable | Self-operated, uses VM resources |
 | ADR-014 | Proposed | OpenTelemetry Collector as sidecar | Direct export | Demonstrates the sidecar pattern | One more container for one service |
+
+## 12. REST API Specification
+
+### 12.1 Conventions
+
+- Base path: `/api/v1`. JSON in requests and responses.
+- Authentication: `Authorization: Bearer <access token>`.
+- Identifiers are UUIDs, abbreviated below. Dates use ISO 8601 in UTC. Money is a decimal string with a currency code.
+- Lists are paginated with `page` and `size`.
+- Errors use [Problem Details, RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) (`application/problem+json`).
+
+```json
+{
+  "type": "urn:event-ticketing:problem:insufficient-stock",
+  "title": "Not enough tickets",
+  "status": 409,
+  "detail": "Only 1 ticket is left in this category.",
+  "instance": "/api/v1/bookings",
+  "correlationId": "b7e1c0d4-11aa-4f0e-9d52-2a6f8c3e9b77"
+}
+```
+
+### 12.2 Common Response Codes
+
+| Code | Meaning in this API |
+|---|---|
+| 200 OK | Successful read or action |
+| 201 Created | Resource created, `Location` header returned |
+| 202 Accepted | Accepted, completes asynchronously |
+| 204 No Content | Success without body |
+| 400 Bad Request | Malformed or invalid input |
+| 401 Unauthorized | Missing or invalid authentication |
+| 403 Forbidden | Authenticated, role not allowed |
+| 404 Not Found | Resource missing, or hidden because it belongs to someone else |
+| 409 Conflict | State or business rule conflict |
+| 412 Precondition Failed | `If-Match` version is outdated |
+| 429 Too Many Requests | Rate limit reached |
+| 500 Internal Server Error | Unexpected error |
+| 503 Service Unavailable | Required dependency unavailable |
+
+Any endpoint may return 500. Protected endpoints may return 401 and 403. The tables list the codes specific to each endpoint.
+
+### 12.3 Authentication API (`auth-service`)
+
+| Method and path | Access | Success | Errors |
+|---|---|---|---|
+| `POST /auth/register` | Public | 201 | 400, 409, 429 |
+| `POST /auth/login` | Public | 200 | 400, 401, 429 |
+| `POST /auth/refresh` | Refresh cookie and CSRF token | 200 | 401, 403 |
+| `POST /auth/logout` | Refresh cookie and CSRF token | 204 | 403 |
+| `GET /auth/me` | Signed in | 200 | 401 |
+| `POST /auth/organizer-requests` | Customer | 201 | 400, 409 |
+| `GET /admin/organizer-requests?status=PENDING` | Admin | 200 | 400 |
+| `POST /admin/organizer-requests/{id}/decision` | Admin | 200 | 400, 404, 409 |
+
+`GET /.well-known/jwks.json` publishes the public keys for services on the private network.
+
+```json
+POST /api/v1/auth/register
+{ "name": "Sara Demo", "email": "sara@demo.test", "password": "<password>" }
+
+201 Created
+{ "id": "1a2b...", "name": "Sara Demo", "email": "sara@demo.test", "roles": ["CUSTOMER"] }
+```
+
+```json
+POST /api/v1/auth/login
+{ "email": "sara@demo.test", "password": "<password>" }
+
+200 OK
+{ "accessToken": "<jwt>", "tokenType": "Bearer", "expiresIn": 900 }
+```
+
+```json
+POST /api/v1/admin/organizer-requests/{id}/decision
+{ "decision": "APPROVE" }
+```
+
+### 12.4 Event API (`event-service`)
+
+| Method and path | Access | Success | Errors |
+|---|---|---|---|
+| `GET /events?q=&type=&page=&size=` | Public | 200 | 400 |
+| `GET /events/{id}` | Public for published or cancelled; owner for drafts | 200 | 404 |
+| `GET /events/{id}/details` | Same as above; composed by the gateway | 200 | 404, 503 |
+| `GET /organizer/events` | Organizer | 200 | |
+| `POST /events` | Organizer | 201 | 400 |
+| `PUT /events/{id}` with `If-Match` | Owner | 200 | 400, 404, 409, 412 |
+| `POST /events/{id}/publication` | Owner | 200 | 404, 409 |
+| `POST /events/{id}/cancellation` | Owner | 202 | 404, 409 |
+
+```json
+POST /api/v1/events
+{
+  "title": "Cloud Native Day",
+  "description": "Containers, IaC and observability.",
+  "type": "CONFERENCE",
+  "venue": "Auditorium A",
+  "startsAt": "2027-01-12T08:00:00Z",
+  "ticketCategories": [
+    { "name": "Student", "price": "5.00", "currency": "EUR", "capacity": 120 }
+  ]
+}
+
+201 Created
+{
+  "id": "3c4d...",
+  "status": "DRAFT",
+  "version": 1,
+  "title": "Cloud Native Day",
+  "ticketCategories": [ { "id": "9e8f...", "name": "Student", "price": "5.00", "currency": "EUR", "capacity": 120 } ]
+}
+```
+
+The success response is abbreviated. Composed event details:
+
+```json
+200 OK
+{
+  "event": { "id": "3c4d...", "title": "Cloud Native Day", "status": "PUBLISHED" },
+  "availability": {
+    "status": "AVAILABLE",
+    "categories": [ { "categoryId": "9e8f...", "available": 33 } ]
+  }
+}
+```
+
+If only availability fails, the response is still 200 with `"availability": { "status": "UNKNOWN", "categories": [] }`. If the event itself cannot be read, the response is 503.
+
+### 12.5 Booking API (`booking-service`)
+
+| Method and path | Access | Success | Errors |
+|---|---|---|---|
+| `GET /availability/events/{eventId}` | Public | 200 | 404 |
+| `POST /bookings` with `Idempotency-Key` | Customer | 201 | 400, 404, 409, 429 |
+| `GET /bookings` | Customer, own bookings | 200 | |
+| `GET /bookings/{id}` | Owner | 200 | 404 |
+| `GET /bookings/{id}/history` | Owner | 200 | 404 |
+| `POST /bookings/{id}/checkout` with `Idempotency-Key` | Owner | 200 (free) or 202 (paid) | 400, 404, 409 |
+| `POST /bookings/{id}/cancellation` | Owner | 200 or 202 (refund) | 404, 409 |
+| `GET /organizer/events/{eventId}/sales` | Owning organizer | 200 | 404 |
+
+```json
+POST /api/v1/bookings
+{ "eventId": "3c4d...", "categoryId": "9e8f...", "quantity": 2 }
+
+201 Created
+{
+  "id": "8d3a...",
+  "status": "HELD",
+  "quantity": 2,
+  "totalAmount": "10.00",
+  "currency": "EUR",
+  "expiresAt": "2027-01-10T09:25:00Z"
+}
+```
+
+```json
+POST /api/v1/bookings/{id}/checkout
+{ "simulationScenario": "APPROVE" }
+
+202 Accepted
+{ "id": "8d3a...", "status": "PAYMENT_PENDING" }
+```
+
+`simulationScenario` (`APPROVE`, `DECLINE`, `UNAVAILABLE`, `DELAY`) exists only in development and demo environments. A reused `Idempotency-Key` with the same request returns the original result; with a different request it returns 409. Because read models are eventually consistent, `GET /bookings/{id}` immediately after a command reads the command-side state.
+
+### 12.6 Payment Interface (`payment-service`)
+
+`payment-service` has **no public business API**. It receives commands from Kafka. Its health and metrics endpoints are private.
+
+| Provider simulator operation (private) | Success | Errors |
+|---|---|---|
+| `POST /provider/charges` with `Idempotency-Key` | 201 (approved or declined in the body) | 400, 409, 503 |
+| `GET /provider/charges/{idempotencyKey}` | 200 | 404, 503 |
+| `POST /provider/charges/{chargeId}/refunds` with `Idempotency-Key` | 201 | 404, 409, 503 |
+
+A 503 from the simulator is defined to mean that no charge was made. A timeout means the outcome is unknown.
+
+### 12.7 Operational Endpoints
+
+Each service exposes private health endpoints (`/actuator/health`, aliased to `/health`) and metrics (`/actuator/prometheus`). Health returns 200 when healthy and 503 otherwise.
