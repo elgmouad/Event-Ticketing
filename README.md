@@ -692,25 +692,25 @@ Each record states the decision, the alternative and the trade-off. **Proposed**
 }
 ```
 
-### 13.2 Common Response Codes
+### 13.2 Response Codes Used
 
-| Code | Meaning in this API |
-|---|---|
-| 200 OK | Successful read or action |
-| 201 Created | Resource created, `Location` header returned |
-| 202 Accepted | Accepted, completes asynchronously |
-| 204 No Content | Success without body |
-| 400 Bad Request | Malformed or invalid input |
-| 401 Unauthorized | Missing or invalid authentication |
-| 403 Forbidden | Authenticated, role not allowed |
-| 404 Not Found | Resource missing, or hidden because it belongs to someone else |
-| 409 Conflict | State or business rule conflict |
-| 412 Precondition Failed | `If-Match` version is outdated |
-| 429 Too Many Requests | Rate limit reached |
-| 500 Internal Server Error | Unexpected error |
-| 503 Service Unavailable | Required dependency unavailable |
+| Code | Meaning | Example in this application |
+|---|---|---|
+| `200 OK` | Successful read or action | `GET /events/{id}` |
+| `201 Created` | Resource created (`Location` header) | `POST /bookings` |
+| `202 Accepted` | Accepted, completes asynchronously | `POST /bookings/{id}/checkout` for a paid booking |
+| `204 No Content` | Success without a body | `POST /auth/logout` |
+| `400 Bad Request` | Invalid data (validation) | `POST /events` without `title` |
+| `401 Unauthorized` | Missing or invalid authentication | `GET /bookings` without an access token |
+| `403 Forbidden` | Role not allowed | A customer calls `POST /events` |
+| `404 Not Found` | Missing resource, or owned by someone else | `GET /bookings/{id}` of another customer |
+| `409 Conflict` | Conflict with a state or business rule | `POST /bookings` when not enough tickets are left |
+| `412 Precondition Failed` | Outdated resource version | `PUT /events/{id}` with an old `If-Match` value |
+| `429 Too Many Requests` | Rate limit exceeded (gateway) | Repeated `POST /auth/login` attempts |
+| `500 Internal Server Error` | Unexpected error | Unhandled server failure |
+| `503 Service Unavailable` | Required service unavailable | `GET /events/{id}/details` while `event-service` is down |
 
-Any endpoint may return 500. Protected endpoints may return 401 and 403. The tables list the codes specific to each endpoint.
+Any endpoint may return 500. Protected endpoints may return 401 and 403. The endpoint tables list the codes specific to each operation.
 
 ### 13.3 Authentication API (`auth-service`)
 
