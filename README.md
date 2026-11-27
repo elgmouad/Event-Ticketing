@@ -6,6 +6,22 @@ A cloud-native application to publish university events and conferences and to b
 >
 > Course project for *Cloud Computing: Fundamentals and Infrastructure*, Master's Degree in Computer Engineering, University of Granada.
 
+## Table of Contents
+
+- [1. Domain Description](#1-domain-description)
+- [2. Business Context](#2-business-context)
+- [3. Use Cases](#3-use-cases)
+- [4. NIST SP 800-145 Analysis](#4-nist-sp-800-145-analysis)
+- [5. NIST SP 500-292 Reference Architecture](#5-nist-sp-500-292-reference-architecture)
+- [6. Architecture](#6-architecture)
+- [7. Control Plane](#7-control-plane)
+- [8. Main Flows](#8-main-flows)
+- [9. Component Catalogue and Communication](#9-component-catalogue-and-communication)
+- [10. Resilience and Security](#10-resilience-and-security)
+- [11. Architecture Decisions](#11-architecture-decisions)
+- [12. REST API Specification](#12-rest-api-specification)
+- [13. Project Management](#13-project-management)
+
 ## 1. Domain Description
 
 ### 1.1 Context
@@ -689,3 +705,70 @@ A 503 from the simulator is defined to mean that no charge was made. A timeout m
 ### 12.7 Operational Endpoints
 
 Each service exposes private health endpoints (`/actuator/health`, aliased to `/health`) and metrics (`/actuator/prometheus`). Health returns 200 when healthy and 503 otherwise.
+
+## 13. Project Management
+
+### 13.1 Milestones
+
+| Milestone | Goal | Tag |
+|---|---|---|
+| M1 | Definition, business model and reference architecture | `milestone-1` |
+| M2 | Containers, local environment and continuous integration | `milestone-2` |
+| M3 | Infrastructure as code and reconciler verification | `milestone-3` |
+| M4 | Continuous deployment, reconciliation and security | `milestone-4` |
+| M5 | Observability, load testing and final release | `milestone-5`, release `v1.0.0` |
+
+### 13.2 Branching Strategy
+
+One branch per milestone, integrated into `main` when the milestone is complete.
+
+```text
+main ──●───────────────────────●───────────────────────●──▶
+        \                     / \                     /
+         milestone/m1 ──●──●─●   milestone/m2 ──●──●─●
+```
+
+1. Create `milestone/m1-definition` from `main`.
+2. Commit the work of the milestone on it. Larger tasks may use `feature/<issue>-<description>` branches that merge into the milestone branch through a Pull Request.
+3. Open a Pull Request to `main`.
+4. Merge with a **merge commit** (no squash), so that individual commits remain visible.
+5. Tag `main`.
+6. Create the next milestone branch from the **updated `main`**. It contains all previous milestones.
+
+Milestone branches are kept as history. `main` always shows the latest accepted state, which is what reviewers see first and what continuous integration and deployment target. Fixes for a delivered milestone go through a new branch merged into `main`.
+
+### 13.3 Commit Convention
+
+[Conventional Commits](https://www.conventionalcommits.org/): `<type>(optional scope): <description>`, in English, imperative mood, one logical change per commit.
+
+| Type | Use |
+|---|---|
+| `feat` | New functionality |
+| `fix` | Bug fix |
+| `docs` | Documentation |
+| `refactor` | Code change without behaviour change |
+| `test` | Tests |
+| `build`, `ci` | Build system and pipelines |
+| `chore` | Repository maintenance |
+
+### 13.4 Work Tracking
+
+User stories are GitHub Issues labelled `user-story`, planned in GitHub Projects and grouped by milestone. A story is **done** when its acceptance criteria are verified, its tasks are checked, relevant tests pass (once code exists), documentation is updated and its Pull Request is merged.
+
+The Issue template, Pull Request template, backlog and project board are the next step of Milestone 1.
+
+### 13.5 Repository Layout
+
+```text
+.
+├── README.md
+├── docs/
+│   ├── diagram/     Mermaid sources
+│   ├── img/         SVG exports
+│   └── backlog/     Backlog and user stories
+└── (added in later milestones)
+    ├── services/    Spring Boot services
+    ├── web-app/     Angular application
+    ├── infra/       Terraform
+    └── .github/     Templates and workflows
+```
