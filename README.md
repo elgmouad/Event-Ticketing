@@ -11,16 +11,17 @@ A cloud-native application to publish university events and conferences and to b
 - [1. Domain Description](#1-domain-description)
 - [2. Business Context](#2-business-context)
 - [3. Use Cases](#3-use-cases)
-- [4. NIST SP 800-145 Analysis](#4-nist-sp-800-145-analysis)
-- [5. NIST SP 500-292 Reference Architecture](#5-nist-sp-500-292-reference-architecture)
-- [6. Architecture](#6-architecture)
-- [7. Control Plane](#7-control-plane)
-- [8. Main Flows](#8-main-flows)
-- [9. Component Catalogue and Communication](#9-component-catalogue-and-communication)
-- [10. Resilience and Security](#10-resilience-and-security)
-- [11. Architecture Decisions](#11-architecture-decisions)
-- [12. REST API Specification](#12-rest-api-specification)
-- [13. Project Management](#13-project-management)
+- [4. Business Processes (BPMN)](#4-business-processes-bpmn)
+- [5. NIST SP 800-145 Analysis](#5-nist-sp-800-145-analysis)
+- [6. NIST SP 500-292 Reference Architecture](#6-nist-sp-500-292-reference-architecture)
+- [7. Architecture](#7-architecture)
+- [8. Control Plane](#8-control-plane)
+- [9. Main Flows](#9-main-flows)
+- [10. Component Catalogue and Communication](#10-component-catalogue-and-communication)
+- [11. Resilience and Security](#11-resilience-and-security)
+- [12. Architecture Decisions](#12-architecture-decisions)
+- [13. REST API Specification](#13-rest-api-specification)
+- [14. Project Management](#14-project-management)
 
 ## 1. Domain Description
 
@@ -317,13 +318,58 @@ Authentication is a **precondition** of protected use cases, so it is not drawn 
 - **Alternative flows:** If the refund fails, the booking stays `REFUND_PENDING` and the operation is retried with the same idempotency key.
 - **Postconditions:** The simulated amount is refunded exactly once from a business point of view.
 
-## 4. NIST SP 800-145 Analysis
+## 4. Business Processes (BPMN)
+
+### 4.1 Notation
+
+The processes follow **BPMN 2.0**. The `.bpmn` files are the editable models and can be opened in [bpmn.io](https://demo.bpmn.io) or Camunda Modeler. They are documentation models, not executable ones.
+
+| Symbol | Meaning |
+|---|---|
+| Pool | One participant. A collapsed pool hides its internal process |
+| Solid arrow | Sequence flow inside one participant |
+| Dashed arrow | Message flow between participants |
+| Diamond with `X` | Exclusive decision or merge |
+| Diamond with pentagon | Event-based gateway: the first event that occurs wins |
+| Envelope / clock | Message event / timer event |
+
+### 4.2 Ticket Booking and Payment
+
+![BPMN ticket booking and payment](docs/img/11-bpmn-booking.svg)
+
+BPMN model: [`11-bpmn-booking.bpmn`](docs/diagram/11-bpmn-booking.bpmn). The diagram is wide: open the image to zoom.
+
+| Step | Participant | Description |
+|---|---|---|
+| 1 | booking-service | Reserve tickets, or refuse the request if stock is insufficient |
+| 2 | booking-service | Wait for checkout **or** the hold deadline |
+| 3 | booking-service | A free booking is confirmed; a paid booking requests payment |
+| 4 | payment-service | Charge with an idempotency key; while the outcome is unknown, query its status |
+| 5 | booking-service | Wait for the result **or** the same hold deadline |
+| 6 | booking-service | Approved: confirm. Declined: reject. Unavailable without charge: allow a retry |
+| 7 | both | After expiry, a late successful charge is refunded |
+
+This process focuses on checkout. Cancellation by the customer is described in UC-07, and event cancellation in the next process.
+
+### 4.3 Event Cancellation
+
+![BPMN event cancellation](docs/img/12-bpmn-event-cancellation.svg)
+
+BPMN model: [`12-bpmn-event-cancellation.bpmn`](docs/diagram/12-bpmn-event-cancellation.bpmn)
+
+1. `event-service` checks ownership and start date, then marks the event `CANCELLED`.
+2. `EventCancelled` is delivered through Kafka.
+3. `booking-service` closes sales and handles every active booking in a **multi-instance** sub-process.
+4. Paid, confirmed bookings enter `REFUND_PENDING`. Other active bookings become `CANCELLED`; a later payment success is refunded.
+5. Refunds complete asynchronously, as shown by transition 15 of the booking lifecycle.
+
+## 5. NIST SP 800-145 Analysis
 
 Reference: [NIST SP 800-145, The NIST Definition of Cloud Computing](https://csrc.nist.gov/pubs/sp/800/145/final).
 
 A distinction matters here: some characteristics are provided by the **cloud platform** (Microsoft Azure), others must be designed into **our application**. Running containers in the cloud does not provide them automatically.
 
-### 4.1 Essential Characteristics
+### 5.1 Essential Characteristics
 
 | Characteristic | Why the solution needs it | What the cloud platform provides | What the project does | Current limitation |
 |---|---|---|---|---|
@@ -333,7 +379,7 @@ A distinction matters here: some characteristics are provided by the **cloud pla
 | **Rapid elasticity** | Demand rises sharply when registration opens | VM sizes and instance counts can be changed on request | Stateless request handling prepares horizontal scaling; Kafka absorbs bursts of asynchronous work | **A single VM with Docker Compose has no automatic elasticity.** Scaling is manual and limited by the VM; resizing causes downtime |
 | **Measured service** | The budget is limited | Usage is metered and costs are reported | Cost review and budget alerts; application metrics with Prometheus | Cost data can be delayed; a budget alert does not by itself stop spending |
 
-### 4.2 Service and Deployment Models
+### 5.2 Service and Deployment Models
 
 | Level | Model | Explanation |
 |---|---|---|
@@ -341,15 +387,15 @@ A distinction matters here: some characteristics are provided by the **cloud pla
 | Platform to its end users | **SaaS** | Users access the application through a browser without managing infrastructure |
 | Deployment | **Public cloud** | Planned on Azure in a European Union region |
 
-### 4.3 How Elasticity Will Be Evaluated
+### 5.3 How Elasticity Will Be Evaluated
 
 Load tests in Milestone 5 will measure throughput, p95 and p99 latency, error rate and resource usage. The results will show where the single-VM design stops scaling.
 
-## 5. NIST SP 500-292 Reference Architecture
+## 6. NIST SP 500-292 Reference Architecture
 
 Reference: [NIST SP 500-292, NIST Cloud Computing Reference Architecture](https://www.nist.gov/publications/nist-cloud-computing-reference-architecture).
 
-### 5.1 Actor Mapping
+### 6.1 Actor Mapping
 
 The course statement names the roles Consumer, Provider, Broker, Auditor and *Operator*. The NIST document names five actors, and the one that corresponds to the network operator is the **Cloud Carrier**. This mapping is used below.
 
@@ -361,13 +407,13 @@ The course statement names the roles Consumer, Provider, Broker, Auditor and *Op
 | **Cloud Broker** | **None.** Services are consumed directly | A broker could aggregate or arbitrate between providers in a future multi-cloud scenario |
 | **Cloud Auditor** | **No auditor is engaged.** Azure is assessed by independent third parties at provider level | Assess security, privacy and performance independently. Academic grading is not a cloud audit, and provider certifications do not certify our application |
 
-### 5.2 Shared Responsibility (IaaS)
+### 6.2 Shared Responsibility (IaaS)
 
 | Azure | Project team |
 |---|---|
 | Data centers, hardware, physical network, virtualization | Operating system patching, network rules, identities and keys, containers, application code, data |
 
-### 5.3 Economic Impact
+### 6.3 Economic Impact
 
 | Aspect | Impact |
 |---|---|
@@ -382,15 +428,15 @@ The course statement names the roles Consumer, Provider, Broker, Auditor and *Op
 
 **Cost controls:** deallocate the VM after each session, destroy unused infrastructure with Terraform, configure budget alerts and review costs weekly.
 
-## 6. Architecture
+## 7. Architecture
 
-### 6.1 Component Diagram
+### 7.1 Component Diagram
 
 ![Component diagram](docs/img/05-components.svg)
 
 Source: [`05-components.mmd`](docs/diagram/05-components.mmd). For readability, configuration, discovery and monitoring are shown in the control plane diagram.
 
-### 6.2 Architecture Overview
+### 7.2 Architecture Overview
 
 The system follows a **microservices architecture** organized around business capabilities.
 
@@ -408,7 +454,7 @@ api/  dto/  service/  repository/  model/  mapper/  exception/  config/  messagi
 
 Packages are added only when needed. `booking-service` also separates its command side and query side.
 
-### 6.3 Cloud Design Patterns
+### 7.3 Cloud Design Patterns
 
 | Pattern | Problem solved | Where it is applied | Phase |
 |---|---|---|---|
@@ -433,7 +479,7 @@ Packages are added only when needed. `booking-service` also separates its comman
 - The **query side** builds read models (my bookings, availability, sales). They are **eventually consistent** and are never used to decide whether stock exists.
 - Event sourcing is limited to bookings. The other services use ordinary persistence.
 
-## 7. Control Plane
+## 8. Control Plane
 
 ![Control plane diagram](docs/img/06-control-plane.svg)
 
@@ -449,9 +495,9 @@ In this document, the **data plane** carries business requests and events. The o
 
 Secrets are **never** stored in the configuration repository. They are injected at deployment time. Services fail at startup if mandatory configuration is missing.
 
-## 8. Main Flows
+## 9. Main Flows
 
-### 8.1 Booking and Payment (happy path)
+### 9.1 Booking and Payment (happy path)
 
 ![Booking and payment flow](docs/img/07-flow-booking-payment.svg)
 
@@ -464,7 +510,7 @@ Source: [`07-flow-booking-payment.mmd`](docs/diagram/07-flow-booking-payment.mmd
 5. The result returns as an event and the booking is confirmed.
 6. The web application polls the booking until its status changes.
 
-### 8.2 Compensation
+### 9.2 Compensation
 
 ![Compensation flow](docs/img/08-flow-compensation.svg)
 
@@ -472,7 +518,7 @@ Source: [`08-flow-compensation.mmd`](docs/diagram/08-flow-compensation.mmd)
 
 A saga does not roll back. It applies **compensating actions**: release stock or request a refund. If the provider outcome is **unknown** (for example a timeout after the request was sent), the payment is not reported as unavailable and is not blindly retried: `payment-service` first queries the provider with the same idempotency key.
 
-### 8.3 Event Publication and Cancellation
+### 9.3 Event Publication and Cancellation
 
 ![Event publication and cancellation flow](docs/img/09-flow-event-publication.svg)
 
@@ -480,7 +526,7 @@ Source: [`09-flow-event-publication.mmd`](docs/diagram/09-flow-event-publication
 
 Publication and cancellation propagate asynchronously, so other services converge after a short delay.
 
-### 8.4 Authentication
+### 9.4 Authentication
 
 ![Authentication flow](docs/img/10-flow-authentication.svg)
 
@@ -488,9 +534,9 @@ Source: [`10-flow-authentication.mmd`](docs/diagram/10-flow-authentication.mmd)
 
 `auth-service` signs short-lived access tokens with a private key. Each service verifies them with the public key and applies its own role and ownership checks.
 
-## 9. Component Catalogue and Communication
+## 10. Component Catalogue and Communication
 
-### 9.1 Component Catalogue
+### 10.1 Component Catalogue
 
 | Component | Technology (proposed) | Role in the application | Owns data |
 |---|---|---|---|
@@ -507,7 +553,7 @@ Source: [`10-flow-authentication.mmd`](docs/diagram/10-flow-authentication.mmd)
 | PostgreSQL | PostgreSQL | Persistence on a persistent volume | Four logical databases |
 | Prometheus and Grafana | Open source | Metrics collection and dashboards | Metric series, dashboards |
 
-### 9.2 Communication Protocols
+### 10.2 Communication Protocols
 
 | From | To | Protocol | Style | Notes |
 |---|---|---|---|---|
@@ -523,7 +569,7 @@ Source: [`10-flow-authentication.mmd`](docs/diagram/10-flow-authentication.mmd)
 
 Traffic inside the single-host Docker networks is not encrypted in the first release. This is an accepted, documented risk.
 
-### 9.3 Kafka Topics
+### 10.3 Kafka Topics
 
 | Topic | Producer | Consumer | Messages | Key |
 |---|---|---|---|---|
@@ -547,11 +593,11 @@ Message envelope:
 
 Identifiers are abbreviated in the examples. Ordering is relied upon only within one partition, that is, for one key in one topic. Messages that repeatedly fail go to a dead-letter topic.
 
-## 10. Resilience and Security
+## 11. Resilience and Security
 
 These are design requirements. They will be verified by tests as they are implemented.
 
-### 10.1 Resilience
+### 11.1 Resilience
 
 | Failure | Mechanism | Expected behaviour |
 |---|---|---|
@@ -570,7 +616,7 @@ Circuit breaker states: **closed** (calls pass), **open** (calls fail immediatel
 
 The expiry job is safe to run again. Expiry and confirmation of the same booking are serialized with optimistic locking.
 
-### 10.2 Security
+### 11.2 Security
 
 | Area | Control |
 |---|---|
@@ -589,7 +635,7 @@ The expiry job is safe to run again. Expiry and confirmation of the same booking
 | Logging | Structured JSON with correlation ID; no passwords, tokens or unnecessary personal data |
 | Privacy (GDPR) | Data minimization, synthetic data for demos, EU region. Choosing an EU region **alone does not make the application GDPR compliant**; external services also need review |
 
-## 11. Architecture Decisions
+## 12. Architecture Decisions
 
 Each record states the decision, the alternative and the trade-off. **Proposed** means open to discussion before implementation.
 
@@ -610,9 +656,9 @@ Each record states the decision, the alternative and the trade-off. **Proposed**
 | ADR-013 | Proposed | Prometheus and Grafana; JSON logs | Managed monitoring | Open source and portable | Self-operated, uses VM resources |
 | ADR-014 | Proposed | OpenTelemetry Collector as sidecar | Direct export | Demonstrates the sidecar pattern | One more container for one service |
 
-## 12. REST API Specification
+## 13. REST API Specification
 
-### 12.1 Conventions
+### 13.1 Conventions
 
 - Base path: `/api/v1`. JSON in requests and responses.
 - Authentication: `Authorization: Bearer <access token>`.
@@ -631,7 +677,7 @@ Each record states the decision, the alternative and the trade-off. **Proposed**
 }
 ```
 
-### 12.2 Common Response Codes
+### 13.2 Common Response Codes
 
 | Code | Meaning in this API |
 |---|---|
@@ -651,7 +697,7 @@ Each record states the decision, the alternative and the trade-off. **Proposed**
 
 Any endpoint may return 500. Protected endpoints may return 401 and 403. The tables list the codes specific to each endpoint.
 
-### 12.3 Authentication API (`auth-service`)
+### 13.3 Authentication API (`auth-service`)
 
 | Method and path | Access | Success | Errors |
 |---|---|---|---|
@@ -687,7 +733,7 @@ POST /api/v1/admin/organizer-requests/{id}/decision
 { "decision": "APPROVE" }
 ```
 
-### 12.4 Event API (`event-service`)
+### 13.4 Event API (`event-service`)
 
 | Method and path | Access | Success | Errors |
 |---|---|---|---|
@@ -738,7 +784,7 @@ The success response is abbreviated. Composed event details:
 
 If only availability fails, the response is still 200 with `"availability": { "status": "UNKNOWN", "categories": [] }`. If the event itself cannot be read, the response is 503.
 
-### 12.5 Booking API (`booking-service`)
+### 13.5 Booking API (`booking-service`)
 
 | Method and path | Access | Success | Errors |
 |---|---|---|---|
@@ -776,7 +822,7 @@ POST /api/v1/bookings/{id}/checkout
 
 `simulationScenario` (`APPROVE`, `DECLINE`, `UNAVAILABLE`, `DELAY`) exists only in development and demo environments. A reused `Idempotency-Key` with the same request returns the original result; with a different request it returns 409. Because read models are eventually consistent, `GET /bookings/{id}` immediately after a command reads the command-side state.
 
-### 12.6 Payment Interface (`payment-service`)
+### 13.6 Payment Interface (`payment-service`)
 
 `payment-service` has **no public business API**. It receives commands from Kafka. Its health and metrics endpoints are private.
 
@@ -788,13 +834,13 @@ POST /api/v1/bookings/{id}/checkout
 
 A 503 from the simulator is defined to mean that no charge was made. A timeout means the outcome is unknown.
 
-### 12.7 Operational Endpoints
+### 13.7 Operational Endpoints
 
 Each service exposes private health endpoints (`/actuator/health`, aliased to `/health`) and metrics (`/actuator/prometheus`). Health returns 200 when healthy and 503 otherwise.
 
-## 13. Project Management
+## 14. Project Management
 
-### 13.1 Milestones
+### 14.1 Milestones
 
 | Milestone | Goal | Tag |
 |---|---|---|
@@ -804,7 +850,7 @@ Each service exposes private health endpoints (`/actuator/health`, aliased to `/
 | M4 | Continuous deployment, reconciliation and security | `milestone-4` |
 | M5 | Observability, load testing and final release | `milestone-5`, release `v1.0.0` |
 
-### 13.2 Branching Strategy
+### 14.2 Branching Strategy
 
 One branch per milestone, integrated into `main` when the milestone is complete.
 
@@ -823,7 +869,7 @@ main ──●──────────────────────
 
 Milestone branches are kept as history. `main` always shows the latest accepted state, which is what reviewers see first and what continuous integration and deployment target. Fixes for a delivered milestone go through a new branch merged into `main`.
 
-### 13.3 Commit Convention
+### 14.3 Commit Convention
 
 [Conventional Commits](https://www.conventionalcommits.org/): `<type>(optional scope): <description>`, in English, imperative mood, one logical change per commit.
 
@@ -837,13 +883,13 @@ Milestone branches are kept as history. `main` always shows the latest accepted 
 | `build`, `ci` | Build system and pipelines |
 | `chore` | Repository maintenance |
 
-### 13.4 Work Tracking
+### 14.4 Work Tracking
 
 User stories are GitHub Issues labelled `user-story`, planned in GitHub Projects and grouped by milestone. A story is **done** when its acceptance criteria are verified, its tasks are checked, relevant tests pass (once code exists), documentation is updated and its Pull Request is merged.
 
 The Issue template, Pull Request template, backlog and project board are the next step of Milestone 1.
 
-### 13.5 Repository Layout
+### 14.5 Repository Layout
 
 ```text
 .
