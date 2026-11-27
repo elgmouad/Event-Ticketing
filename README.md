@@ -385,3 +385,62 @@ Publication and cancellation propagate asynchronously, so other services converg
 Source: [`10-flow-authentication.mmd`](docs/diagram/10-flow-authentication.mmd)
 
 `auth-service` signs short-lived access tokens with a private key. Each service verifies them with the public key and applies its own role and ownership checks.
+
+## 9. Component Catalogue and Communication
+
+### 9.1 Component Catalogue
+
+| Component | Technology (proposed) | Role in the application | Owns data |
+|---|---|---|---|
+| `web-app` | Angular, Nginx | User interface, TLS termination, reverse proxy | None |
+| `api-gateway` | Spring Cloud Gateway | Routing, first token check, rate limiting, CORS policy, event details composition | None |
+| `auth-service` | Spring Boot, Spring Security | Accounts, credentials, tokens, roles, organizer requests | `auth_db`: users, refresh tokens, requests |
+| `event-service` | Spring Boot | Event catalogue and lifecycle `DRAFT`, `PUBLISHED`, `CANCELLED` | `event_db`: events, categories, outbox |
+| `booking-service` | Spring Boot | Stock, holds, expiry, booking lifecycle, saga, read models | `booking_db`: event store, inventory, projections, outbox |
+| `payment-service` | Spring Boot, Resilience4j | Simulated charges and refunds, idempotency | `payment_db`: payments, refunds, outbox, processed messages |
+| Payment provider simulator | Small stub application | Reproduces approval, refusal, delay and failure | Simulated provider state |
+| `config-service` | Spring Cloud Config Server | Centralized configuration from Git | Configuration repository |
+| `discovery-service` | Netflix Eureka | Service registry | In-memory registry |
+| Apache Kafka | KRaft mode | Durable event transport | Topic logs |
+| PostgreSQL | PostgreSQL | Persistence on a persistent volume | Four logical databases |
+| Prometheus and Grafana | Open source | Metrics collection and dashboards | Metric series, dashboards |
+
+### 9.2 Communication Protocols
+
+| From | To | Protocol | Style | Notes |
+|---|---|---|---|---|
+| Browser | `web-app` | HTTPS | Synchronous | Only public application traffic (ports 80 for redirect, 443) |
+| `web-app` | `api-gateway` | HTTP/REST, JSON | Synchronous | Private network |
+| `api-gateway` | Domain services | HTTP/REST, JSON | Synchronous | Access token forwarded |
+| Services | `discovery-service` | HTTP | Synchronous | Registration and lookup |
+| Services | `config-service` | HTTP | Synchronous | At startup; protected on the private network |
+| Services | PostgreSQL | PostgreSQL protocol, JDBC | Synchronous | One credential per service |
+| `event`, `booking`, `payment` | Kafka | Kafka protocol, JSON | Asynchronous | At-least-once delivery |
+| `payment-service` | Provider simulator | HTTP/REST | Synchronous | Timeout, circuit breaker, idempotency key |
+| Prometheus | Services | HTTP | Pull | Private metrics endpoint |
+
+Traffic inside the single-host Docker networks is not encrypted in the first release. This is an accepted, documented risk.
+
+### 9.3 Kafka Topics
+
+| Topic | Producer | Consumer | Messages | Key |
+|---|---|---|---|---|
+| `event.lifecycle.v1` | `event-service` | `booking-service` | `EventPublished`, `EventUpdated`, `EventCancelled` | `eventId` |
+| `payment.commands.v1` | `booking-service` | `payment-service` | `PaymentRequested`, `RefundRequested` | `bookingId` |
+| `payment.events.v1` | `payment-service` | `booking-service` | `PaymentSucceeded`, `PaymentFailed`, `PaymentUnavailable`, `PaymentRefunded` | `bookingId` |
+| `booking.events.v1` | `booking-service` | `booking-service` projections; future consumers | Booking lifecycle events | `bookingId` |
+
+Message envelope:
+
+```json
+{
+  "messageId": "5f0c2a9e-7d1b-4c59-9a43-0c2f4b1d8e11",
+  "type": "PaymentRequested",
+  "version": 1,
+  "occurredAt": "2027-01-10T09:15:00Z",
+  "correlationId": "b7e1c0d4-11aa-4f0e-9d52-2a6f8c3e9b77",
+  "payload": { "bookingId": "8d3a...", "amount": "30.00", "currency": "EUR" }
+}
+```
+
+Identifiers are abbreviated in the examples. Ordering is relied upon only within one partition, that is, for one key in one topic. Messages that repeatedly fail go to a dead-letter topic.
