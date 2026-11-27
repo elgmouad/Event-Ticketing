@@ -1,6 +1,6 @@
 sequenceDiagram
     autonumber
-    actor U as User
+    participant U as User
     participant W as web-app
     participant G as api-gateway
     participant A as auth-service
@@ -12,7 +12,7 @@ sequenceDiagram
     W->>G: request with Bearer token
     G->>S: forward
     S->>A: fetch public keys (JWKS, cached)
-    S->>S: verify signature, expiry, role, ownership
+    Note over S: verify signature, expiry, role, ownership
     S-->>W: response
     W->>G: POST /auth/refresh with cookie
     G->>A: forward
