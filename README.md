@@ -1007,13 +1007,14 @@ Milestone branches are kept as history. `main` always shows the latest accepted 
 
 User stories are GitHub Issues labelled `user-story`, planned in GitHub Projects and grouped by milestone. A story is **done** when its acceptance criteria are verified, its tasks are checked, relevant tests pass (once code exists), documentation is updated and its Pull Request is merged.
 
-The Issue template, Pull Request template, backlog and project board are the next step of Milestone 1.
+Planning documents: [backlog](docs/backlog/README.md), [user stories](docs/backlog/user-stories.md), [user story template](.github/ISSUE_TEMPLATE/user_story.md) and [Pull Request template](.github/PULL_REQUEST_TEMPLATE.md). The GitHub Issues, milestones and project board are the remaining planning tasks of Milestone 1.
 
 ### 14.5 Repository Layout
 
 ```text
 .
 ├── README.md
+├── .github/         Issue and Pull Request templates
 ├── docs/
 │   ├── diagram/     Diagram sources (.bpmn, .mmd, src/*.py)
 │   ├── img/         SVG exports
@@ -1022,5 +1023,5 @@ The Issue template, Pull Request template, backlog and project board are the nex
     ├── services/    Spring Boot services
     ├── web-app/     Angular application
     ├── infra/       Terraform
-    └── .github/     Templates and workflows
+    └── .github/workflows/   CI/CD pipelines
 ```
