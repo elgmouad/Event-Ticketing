@@ -71,7 +71,7 @@ Health checks, structured logs and security controls are engineering requirement
 
 ![System context diagram](docs/img/01-system-context.svg)
 
-Source: [`01-system-context.mmd`](docs/diagram/01-system-context.mmd)
+Editable source: [`context_and_actors.py`](docs/diagram/src/context_and_actors.py)
 
 The diagram shows the platform as a single system, the people who use it and the external system it depends on. The payment provider is external from a business point of view and is replaced by a simulator in this project.
 
@@ -79,10 +79,13 @@ The diagram shows the platform as a single system, the people who use it and the
 
 ![Actors diagram](docs/img/02-actors.svg)
 
-Source: [`02-actors.mmd`](docs/diagram/02-actors.mmd)
+Editable source: [`context_and_actors.py`](docs/diagram/src/context_and_actors.py)
+
+The diagram uses UML **generalization**: an Organizer is also a Customer. **Account Holder** is an abstract actor that groups every actor owning an account.
 
 | Actor | Type | Description | Main goals |
 |---|---|---|---|
+| **Account Holder** | Abstract | Any actor with an account: Customer, Organizer or Administrator | Sign in and sign out |
 | **Visitor** | Primary, anonymous | Not signed in | Discover events, create an account |
 | **Customer** | Primary | Registered attendee | Book tickets, pay, manage bookings |
 | **Organizer** | Primary | Approved event owner | Publish events, follow sales |
@@ -115,7 +118,43 @@ Roles are cumulative: every registered account has the `CUSTOMER` role, and appr
 
 ![Booking lifecycle](docs/img/03-booking-lifecycle.svg)
 
-Source: [`03-booking-lifecycle.mmd`](docs/diagram/03-booking-lifecycle.mmd)
+Editable source: [`booking_lifecycle.py`](docs/diagram/src/booking_lifecycle.py)
+
+#### How to Read the Diagram
+
+Start at the black dot and follow transition **1**. The numbers identify transitions; a booking follows only one path, not all numbers in sequence.
+
+| Typical scenario | Path |
+|---|---|
+| Paid booking, success | 1 → 2 → 3 |
+| Free booking | 1 → 4 |
+| Payment declined | 1 → 2 → 5 |
+| Provider unavailable, then successful retry | 1 → 2 → 6 → 2 → 3 |
+| Hold never completed | 1 → 7 |
+| Payment succeeds too late | 1 → 2 → 8 → 13 → 15 |
+| Paid booking cancelled | 1 → 2 → 3 → 12 → 15 |
+
+#### Transitions
+
+| No. | From → To | Trigger | Effect on tickets | Rule / use case |
+|---|---|---|---|---|
+| 1 | Start → `HELD` | Customer holds tickets | Reserved | BR-01, UC-04 |
+| 2 | `HELD` → `PAYMENT_PENDING` | Checkout of a paid booking | Still reserved | UC-05 |
+| 3 | `PAYMENT_PENDING` → `CONFIRMED` | Payment succeeded in time | Sold | UC-05 |
+| 4 | `HELD` → `CONFIRMED` | Checkout of a free booking | Sold | BR-06 |
+| 5 | `PAYMENT_PENDING` → `REJECTED` | Payment declined | Released | UC-05 |
+| 6 | `PAYMENT_PENDING` → `HELD` | Provider unavailable, no charge, hold still valid | Still reserved | UC-05 |
+| 7 | `HELD` → `EXPIRED` | Hold deadline reached | Released | BR-02, UC-14 |
+| 8 | `PAYMENT_PENDING` → `EXPIRED` | Hold deadline reached | Released | BR-02, UC-14 |
+| 9 | `HELD` → `CANCELLED` | Customer or event cancellation | Released | UC-07, UC-11 |
+| 10 | `PAYMENT_PENDING` → `CANCELLED` | Event cancelled | Released | BR-12 |
+| 11 | `CONFIRMED` → `CANCELLED` | Free booking cancelled | Released | UC-07, UC-11 |
+| 12 | `CONFIRMED` → `REFUND_PENDING` | Paid booking cancelled | Released | BR-08, BR-12 |
+| 13 | `EXPIRED` → `REFUND_PENDING` | Late payment success | Already released | BR-07, UC-15 |
+| 14 | `CANCELLED` → `REFUND_PENDING` | Late payment success | Already released | BR-07, UC-15 |
+| 15 | `REFUND_PENDING` → `REFUNDED` | Refund completed | No change | UC-15 |
+
+#### States
 
 | State | Meaning | Tickets reserved? |
 |---|---|---|

@@ -39,3 +39,7 @@ crash.log
 .settings/
 .DS_Store
 Thumbs.db
+
+# Diagram generators
+__pycache__/
+*.pyc
