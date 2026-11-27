@@ -279,3 +279,54 @@ The course statement names the roles Consumer, Provider, Broker, Auditor and *Op
 | **Lock-in** | Containers, Kafka and PostgreSQL are portable. Terraform code for Azure resources would need rewriting for another provider |
 
 **Cost controls:** deallocate the VM after each session, destroy unused infrastructure with Terraform, configure budget alerts and review costs weekly.
+
+## 6. Architecture
+
+### 6.1 Component Diagram
+
+![Component diagram](docs/img/05-components.svg)
+
+Source: [`05-components.mmd`](docs/diagram/05-components.mmd). For readability, configuration, discovery and monitoring are shown in the control plane diagram.
+
+### 6.2 Architecture Overview
+
+The system follows a **microservices architecture** organized around business capabilities.
+
+- **Edge:** the web application is the only public entry point. Nginx terminates TLS, serves Angular and forwards `/api` to the API gateway.
+- **Synchronous communication:** REST for requests that need an immediate answer.
+- **Asynchronous communication:** Kafka for business processes that cross services.
+- **Data ownership:** a service reads and writes only its own database. The four databases run on one PostgreSQL server with separate credentials. This gives logical isolation, not failure isolation.
+- **Local autonomy:** `booking-service` keeps the event data it needs (capacity, price, owner, start date), received from events. Creating a hold does not call `event-service`.
+
+Each domain service uses a simple layered package structure:
+
+```text
+api/  dto/  service/  repository/  model/  mapper/  exception/  config/  messaging/
+```
+
+Packages are added only when needed. `booking-service` also separates its command side and query side.
+
+### 6.3 Cloud Design Patterns
+
+| Pattern | Problem solved | Where it is applied | Phase |
+|---|---|---|---|
+| **API Gateway** | Clients should not know internal services | `api-gateway` | Core |
+| **Database per Service** | Shared schemas couple services | `auth`, `event`, `booking`, `payment` | Core |
+| **Externalized Configuration** | Configuration changes without rebuilding images | `config-service` with a separate Git repository | Core |
+| **Service Discovery** | Services locate each other by logical name | `discovery-service` | Core |
+| **Publish-Subscribe** | Producers should not depend on consumers | Kafka topics | Events |
+| **Saga (orchestration)** | No distributed transaction across booking and payment | `booking-service` is the orchestrator | Events |
+| **Transactional Outbox** | A database write and a message publication must not diverge | `event`, `booking`, `payment` | Events |
+| **Idempotent Consumer** | Kafka may deliver a message again | All consumers | Events |
+| **API Composition** | One screen needs data owned by two services | Event details in `api-gateway` | Core |
+| **Circuit Breaker** | A failing dependency must not exhaust callers | `payment-service` to provider; composition calls in the gateway | Resilience |
+| **CQRS** | Booking rules and read screens have different needs | `booking-service` | Advanced |
+| **Event Sourcing** | The full booking history must be kept | Booking aggregate only | Advanced, modelled from the start |
+| **Sidecar** | Telemetry handling is kept outside business code | OpenTelemetry Collector next to `payment-service` | Advanced |
+
+#### CQRS and Event Sourcing boundaries
+
+- The **command side** appends booking events to an event store.
+- Ticket stock is a transactional table in the same database. **Stock update, event append and outbox record are committed in one local transaction.** A conditional update prevents overselling.
+- The **query side** builds read models (my bookings, availability, sales). They are **eventually consistent** and are never used to decide whether stock exists.
+- Event sourcing is limited to bookings. The other services use ordinary persistence.

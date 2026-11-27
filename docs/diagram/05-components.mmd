@@ -1,0 +1,34 @@
+flowchart TB
+    user(["Web browser"])
+    subgraph edge["Edge"]
+        web["web-app<br/>Angular + Nginx"]
+        gw["api-gateway<br/>routing, composition"]
+    end
+    subgraph domain["Domain services"]
+        auth["auth-service"]
+        event["event-service"]
+        booking["booking-service"]
+        payment["payment-service"]
+    end
+    subgraph data["Data: one database per service"]
+        adb[("auth_db")]
+        edb[("event_db")]
+        bdb[("booking_db")]
+        pdb[("payment_db")]
+    end
+    kafka[["Apache Kafka"]]
+    provider["Payment provider simulator"]
+
+    user -->|HTTPS| web
+    web -->|HTTP REST| gw
+    gw -->|REST| auth
+    gw -->|REST| event
+    gw -->|REST| booking
+    auth --> adb
+    event --> edb
+    booking --> bdb
+    payment --> pdb
+    event -->|publishes| kafka
+    booking <-->|publishes and consumes| kafka
+    payment <-->|publishes and consumes| kafka
+    payment -->|"REST with circuit breaker"| provider
