@@ -1015,6 +1015,7 @@ Planning documents: [backlog](docs/backlog/README.md), [user stories](docs/backl
 .
 ├── README.md
 ├── .github/         Issue and Pull Request templates
+├── scripts/         Repository automation (GitHub milestones and issues)
 ├── docs/
 │   ├── diagram/     Diagram sources (.bpmn, .mmd, src/*.py)
 │   ├── img/         SVG exports
