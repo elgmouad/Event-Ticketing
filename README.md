@@ -214,3 +214,31 @@ Source: [`04-use-cases.mmd`](docs/diagram/04-use-cases.mmd). Mermaid has no nati
 - **Main flow:** The administrator approves or rejects a pending request. On approval, the `ORGANIZER` role is added and applies to the next access token issued.
 - **Alternative flows:** An already processed request cannot be processed again.
 - **Postconditions:** The decision is recorded.
+
+## 4. NIST SP 800-145 Analysis
+
+Reference: [NIST SP 800-145, The NIST Definition of Cloud Computing](https://csrc.nist.gov/pubs/sp/800/145/final).
+
+A distinction matters here: some characteristics are provided by the **cloud platform** (Microsoft Azure), others must be designed into **our application**. Running containers in the cloud does not provide them automatically.
+
+### 4.1 Essential Characteristics
+
+| Characteristic | Why the solution needs it | What the cloud platform provides | What the project does | Current limitation |
+|---|---|---|---|---|
+| **On-demand self-service** | Environments are created for work sessions and demos | Resources can be provisioned through portal, CLI or API without provider staff | Terraform declares and creates the infrastructure | Subject to subscription policy, region and quota |
+| **Broad network access** | Customers and organizers use their own devices | Public networking over standard protocols | HTTPS web application and REST API; responsive interface | Needs a public address and a TLS certificate |
+| **Resource pooling** | A student project cannot own hardware | Physical compute, storage and network are shared between tenants and assigned dynamically | Uses virtualized resources in an EU region | We do not control physical placement inside the region |
+| **Rapid elasticity** | Demand rises sharply when registration opens | VM sizes and instance counts can be changed on request | Stateless request handling prepares horizontal scaling; Kafka absorbs bursts of asynchronous work | **A single VM with Docker Compose has no automatic elasticity.** Scaling is manual and limited by the VM; resizing causes downtime |
+| **Measured service** | The budget is limited | Usage is metered and costs are reported | Cost review and budget alerts; application metrics with Prometheus | Cost data can be delayed; a budget alert does not by itself stop spending |
+
+### 4.2 Service and Deployment Models
+
+| Level | Model | Explanation |
+|---|---|---|
+| Azure to the project team | **IaaS** | We rent a virtual machine, disks and network, and manage the operating system and containers |
+| Platform to its end users | **SaaS** | Users access the application through a browser without managing infrastructure |
+| Deployment | **Public cloud** | Planned on Azure in a European Union region |
+
+### 4.3 How Elasticity Will Be Evaluated
+
+Load tests in Milestone 5 will measure throughput, p95 and p99 latency, error rate and resource usage. The results will show where the single-VM design stops scaling.
