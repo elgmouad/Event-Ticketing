@@ -1076,14 +1076,23 @@ Planning documents: [backlog](docs/backlog/README.md), [user stories](docs/backl
 .
 ├── README.md
 ├── .github/         Issue and Pull Request templates
+├── services/        Spring Boot services and the Maven aggregator (pom.xml)
+├── web-app/         Angular application
 ├── scripts/         Repository automation (GitHub milestones and issues)
 ├── docs/
 │   ├── diagram/     Diagram sources (.bpmn, .mmd, src/*.py)
 │   ├── img/         SVG exports
 │   └── backlog/     Backlog and user stories
-└── (added in later milestones)
-    ├── services/    Spring Boot services
-    ├── web-app/     Angular application
+└── (added later)
     ├── infra/       Terraform
     └── .github/workflows/   CI/CD pipelines
 ```
+
+The configuration files served by `config-service` are in a separate repository, [Event-Ticketing-Config](https://github.com/elgmouad/Event-Ticketing-Config).
+
+#### Build and Test
+
+| Part | Folder | Command (Git Bash) |
+|---|---|---|
+| All services | `services/` | `sh discovery-service/mvnw -B verify` |
+| Web application | `web-app/` | `npm ci`, then `npm run lint`, `npm test -- --watch=false` and `npm run build` |
