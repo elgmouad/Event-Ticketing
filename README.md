@@ -1007,14 +1007,22 @@ Milestone branches are kept as history. `main` always shows the latest accepted 
 
 #### Continuous Integration
 
-The workflow is introduced by US-14. Stories merged before it are verified manually, and the workflow then checks their code.
+The workflow [`ci.yml`](.github/workflows/ci.yml) is introduced by US-14. Stories merged before it are verified manually, and the workflow then checks their code.
 
 | Event | Branches | Checks | Image publication |
 |---|---|---|---|
 | Pull Request | Base `main` or `milestone/**` | Yes | No |
 | Push, including merges | `main` and `milestone/**` | Yes | Yes, only if all checks pass |
 
-The checks cover code and Dockerfile linting, Compose file validation, unit and integration tests, application builds and image builds. Published images are tagged with the commit hash.
+| Job | Content |
+|---|---|
+| Java (one per service) | Checkstyle, unit and integration tests, packaging |
+| Web application | ESLint, Prettier, unit tests, production build |
+| Containers | Hadolint on every Dockerfile, Compose file validation |
+| System | Builds all images, starts the environment and runs [`smoke-test.sh`](scripts/smoke-test.sh): web page, served configuration, service registration, gateway routing, one database per service and data persistence |
+| Publish (push only) | Pushes the images to GitHub Container Registry |
+
+Each job after the first three runs only if the previous checks succeed. Images are named `ghcr.io/elgmouad/event-ticketing-<component>:sha-<commit>`. The workflow uses the temporary `GITHUB_TOKEN`; only the publication job may write packages. The system job needs access to the public configuration repository.
 
 ### 14.3 Commit Convention
 
