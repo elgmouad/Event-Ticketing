@@ -1,6 +1,6 @@
 # Backlog
 
-> **Status:** draft, to be reviewed before the GitHub Issues are created. Once the Issues exist, GitHub becomes the source of truth for progress; this folder keeps the initial plan.
+> **Status:** initial plan. The user stories are tracked as GitHub Issues in the [Event Ticketing Platform project board](https://github.com/users/elgmouad/projects/7), which is the source of truth for current progress.
 
 ## Milestones
 

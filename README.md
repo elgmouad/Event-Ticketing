@@ -1005,9 +1005,44 @@ Milestone branches are kept as history. `main` always shows the latest accepted 
 
 ### 14.4 Work Tracking
 
-User stories are GitHub Issues labelled `user-story`, planned in GitHub Projects and grouped by milestone. A story is **done** when its acceptance criteria are verified, its tasks are checked, relevant tests pass (once code exists), documentation is updated and its Pull Request is merged.
+User stories are GitHub Issues labelled `user-story`, assigned to a milestone and tracked in the [Event Ticketing Platform project board](https://github.com/users/elgmouad/projects/7). GitHub is the source of truth for progress.
 
-Planning documents: [backlog](docs/backlog/README.md), [user stories](docs/backlog/user-stories.md), [user story template](.github/ISSUE_TEMPLATE/user_story.md) and [Pull Request template](.github/PULL_REQUEST_TEMPLATE.md). The GitHub Issues, milestones and project board are the remaining planning tasks of Milestone 1.
+#### Project Views
+
+| View | Layout | Purpose |
+|---|---|---|
+| `Backlog by Milestone` | Table grouped by milestone | Plan the content and priority of each milestone |
+| `Kanban Board` | Board with one column per status | Follow the progress of each story |
+
+#### Workflow
+
+| Status | Meaning |
+|---|---|
+| Backlog | Planned, not ready to start |
+| Ready To Do | Clear, with acceptance criteria and no blocking dependency |
+| In Progress | Being worked on |
+| Review | Waiting for verification |
+| KO | Rejected during review or testing, to be fixed |
+| Done | Verified and merged |
+
+```text
+Backlog --> Ready To Do --> In Progress --> Review --> Done
+                                ^              |
+                                |              v
+                                +----- KO <----+
+```
+
+Statuses are updated manually, except for the move to **Done**: the built-in project workflows set it when an issue is closed or a Pull Request on the board is merged. An issue is therefore closed only when its story is done. A closing keyword such as `Closes #1` closes the issue when the Pull Request is merged into `main`.
+
+#### Priorities
+
+The `Priority` field of the project uses MoSCoW values: `Must have`, `Should have` and `Could have`. Excluded items are listed under "Won't Have (This Time)" in the [backlog](docs/backlog/README.md).
+
+#### Definition of Done
+
+A story is **done** when its acceptance criteria are verified, its tasks are checked, relevant tests pass (once code exists), documentation is updated and its Pull Request is merged.
+
+Planning documents: [backlog](docs/backlog/README.md), [user stories](docs/backlog/user-stories.md), [user story template](.github/ISSUE_TEMPLATE/user_story.md) and [Pull Request template](.github/PULL_REQUEST_TEMPLATE.md).
 
 ### 14.5 Repository Layout
 
