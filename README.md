@@ -75,6 +75,7 @@ A cloud-native application to publish university events and conferences and to b
   - [14.3 Commit Convention](#143-commit-convention)
   - [14.4 Work Tracking](#144-work-tracking)
   - [14.5 Repository Layout](#145-repository-layout)
+  - [14.6 Local Environment](#146-local-environment)
 
 ## 1. Domain Description
 
@@ -1078,6 +1079,7 @@ Planning documents: [backlog](docs/backlog/README.md), [user stories](docs/backl
 ├── .github/         Issue and Pull Request templates
 ├── services/        Spring Boot services and the Maven aggregator (pom.xml)
 ├── web-app/         Angular application
+├── docker/          Files mounted into containers (database initialization)
 ├── scripts/         Repository automation (GitHub milestones and issues)
 ├── docs/
 │   ├── diagram/     Diagram sources (.bpmn, .mmd, src/*.py)
@@ -1096,3 +1098,40 @@ The configuration files served by `config-service` are in a separate repository,
 |---|---|---|
 | All services | `services/` | `sh discovery-service/mvnw -B verify` |
 | Web application | `web-app/` | `npm ci`, then `npm run lint`, `npm test -- --watch=false` and `npm run build` |
+
+### 14.6 Local Environment
+
+The whole application runs with Docker Compose.
+
+```bash
+cp .env.example .env     # then replace every "change-me" value
+docker compose up -d --build --wait
+```
+
+Open `http://localhost:8000`. Stop the environment with `docker compose down`. Add `--volumes` only to **delete the database data**.
+
+#### Images
+
+| Image | Build stage | Runtime stage | Runtime user |
+|---|---|---|---|
+| Java services | `maven:3.9-eclipse-temurin-25-alpine` | `eclipse-temurin:25-jre-alpine`: Java runtime only, without compiler or Maven | `app` (UID 10001) |
+| `web-app` | `node:24-alpine` | `nginxinc/nginx-unprivileged:stable-alpine`: static files only, without Node.js | UID 101 |
+
+Dependencies are resolved before the source code is copied, so that Docker can reuse the dependency layer. The Java application is split into layers for the same reason.
+
+#### Networks and Volumes
+
+| Network | Members | Purpose |
+|---|---|---|
+| `edge` | `web-app`, `api-gateway` | Web entry point |
+| `backend` | Gateway, business services, discovery, configuration | Service communication; `config-service` reaches GitHub |
+| `data` (internal) | Business services, PostgreSQL | Database access without outbound traffic |
+
+Only `web-app` publishes a port, bound to the local machine by default. For development, `compose.dev.yaml` also publishes discovery (8761) and configuration (8888) on the local machine:
+
+```bash
+docker compose -f compose.yaml -f compose.dev.yaml up -d --build --wait
+```
+
+The volume `postgres-data` keeps the database data when containers are replaced. At first start, the script in `docker/postgres/init/` creates one database and one account for each business service. Changing a password in `.env` later does not change an account in an existing volume.
+
