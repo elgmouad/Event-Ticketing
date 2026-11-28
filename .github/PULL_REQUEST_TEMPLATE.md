@@ -4,8 +4,11 @@ What does this Pull Request change, and why?
 
 ## Related Issues
 
-<!-- "Closes #123" closes the issue automatically only when the PR is merged into the default branch. -->
-Closes #
+<!--
+Pull Request to a milestone branch: use "Refs #123" and close the issue manually after the merge.
+Pull Request to main: "Closes #123" closes an issue that is still open when the merge happens.
+-->
+Refs #
 
 ## Type of Change
 
