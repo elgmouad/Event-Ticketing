@@ -740,22 +740,22 @@ The expiry job is safe to run again. Expiry and confirmation of the same booking
 
 ### 12.1 Decision Records
 
-Each record states the decision, the alternative and the trade-off. **Proposed** means open to discussion before implementation.
+Each record states the decision, the alternative and the trade-off. **Accepted** means approved by the developer. **Proposed** means open to discussion before the related part is implemented.
 
 | ID | Status | Decision | Alternative | Rationale | Trade-off |
 |---|---|---|---|---|---|
-| ADR-001 | Proposed | Microservices by business capability | Modular monolith | Meets learning goals and allows independent deployment | More operational complexity; a monolith would be simpler for one developer |
-| ADR-002 | Proposed | Java with Spring Boot REST APIs; Angular | Other stacks | Chosen by the developer | JVM memory usage on a small VM |
-| ADR-003 | Proposed | One repository for application, infrastructure and documentation; a separate repository for configuration | One repository per service | Single delivery URL and simpler CI | Pipelines need path filtering |
-| ADR-004 | Proposed | Own `auth-service` with Spring Security | Keycloak or another identity provider | Learning objective | Security-critical code; a mature identity provider is the safer production choice |
-| ADR-005 | Proposed | Eureka for service discovery | Docker DNS only | Practise the discovery pattern | Partly redundant with Compose DNS; extra memory |
-| ADR-006 | Proposed | Spring Cloud Config with a Git repository | Environment variables only | Versioned centralized configuration | Extra startup dependency |
+| ADR-001 | Accepted | Microservices by business capability | Modular monolith | Meets learning goals and allows independent deployment | More operational complexity; a monolith would be simpler for one developer |
+| ADR-002 | Accepted | Java 25 with Spring Boot REST APIs; Angular | Other stacks | Chosen by the developer | JVM memory usage on a small VM |
+| ADR-003 | Accepted | One repository for application, infrastructure and documentation; a separate repository for configuration | One repository per service | Single delivery URL and simpler CI | Pipelines need path filtering |
+| ADR-004 | Accepted | Own `auth-service` with Spring Security | Keycloak or another identity provider | Learning objective | Security-critical code; a mature identity provider is the safer production choice |
+| ADR-005 | Accepted | Eureka for service discovery | Docker DNS only | Practise the discovery pattern | Partly redundant with Compose DNS; extra memory |
+| ADR-006 | Accepted | Spring Cloud Config with a Git repository | Environment variables only | Versioned centralized configuration | Extra startup dependency |
 | ADR-007 | Proposed | Apache Kafka | RabbitMQ | Retained, replayable event log and publish-subscribe | Higher resource usage and learning effort |
 | ADR-008 | Proposed | Orchestrated saga in `booking-service` | Choreography | The workflow is visible in one place | The orchestrator holds more logic |
 | ADR-009 | Proposed | Transactional outbox and idempotent consumers | Direct publication | Avoids lost updates between database and broker | More tables and a relay process |
 | ADR-010 | Proposed | CQRS and event sourcing for bookings only | Apply everywhere, or not at all | Booking history has business value | Eventual consistency and event versioning |
-| ADR-011 | Proposed | PostgreSQL, one logical database per service | Managed or separate servers | Fits the budget | Shared failure and resource domain |
-| ADR-012 | Proposed | Docker Compose on one Azure VM, provisioned with Terraform | AKS or another orchestrator | Affordable and understandable | No automatic elasticity or high availability |
+| ADR-011 | Accepted | PostgreSQL, one logical database per service | Managed or separate servers | Fits the budget | Shared failure and resource domain |
+| ADR-012 | Accepted | Docker Compose on one Azure VM, provisioned with Terraform | AKS or another orchestrator | Affordable and understandable | No automatic elasticity or high availability |
 | ADR-013 | Proposed | Prometheus and Grafana; JSON logs | Managed monitoring | Open source and portable | Self-operated, uses VM resources |
 | ADR-014 | Proposed | OpenTelemetry Collector as sidecar | Direct export | Demonstrates the sidecar pattern | One more container for one service |
 
