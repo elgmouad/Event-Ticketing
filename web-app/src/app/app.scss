@@ -1,0 +1,46 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999rem;
+
+  &:focus {
+    left: 1rem;
+    top: 1rem;
+    z-index: 1;
+    padding: 0.5rem 1rem;
+    background: var(--color-surface);
+  }
+}
+
+.header {
+  padding: 1rem 1.5rem;
+  background: var(--color-header);
+}
+
+.brand {
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
