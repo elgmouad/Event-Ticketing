@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="730" viewBox="0 0 1300 730" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="Control, delivery and observability planes">
+<title>Control, delivery and observability planes</title>
+<defs><marker id="arrow-2563eb" viewBox="-1 -1 12 12" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker><marker id="arrow-7c3aed" viewBox="-1 -1 12 12" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker><marker id="arrow-475569" viewBox="-1 -1 12 12" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker><marker id="arrow-0f766e" viewBox="-1 -1 12 12" refX="10" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="30" y="40" width="1240" height="190" rx="14" fill="#fbfdff" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="6 5"/>
+<rect x="65" y="80" width="230" height="112" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/>
+<path d="M65,114 V90 Q65,80 75,80 H285 Q295,80 295,90 V114 Z" fill="#475569"/>
+<text x="77" y="102" font-size="13.5" fill="#fff" font-weight="700" text-anchor="start">GitHub repository</text>
+<g fill="#475569" stroke="#fff" stroke-width="1.3"><rect x="268" y="89" width="15" height="17"/><rect x="264" y="92" width="8" height="4"/><rect x="264" y="99" width="8" height="4"/></g>
+<text x="180.0" y="132" font-size="11.5" fill="#1e293b" font-weight="400" text-anchor="middle">application, docs,</text>
+<text x="180.0" y="148" font-size="11.5" fill="#1e293b" font-weight="400" text-anchor="middle">infrastructure code</text>
+<rect x="385" y="80" width="230" height="112" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<path d="M385,114 V90 Q385,80 395,80 H605 Q615,80 615,90 V114 Z" fill="#2563eb"/>
+<text x="397" y="102" font-size="13.5" fill="#fff" font-weight="700" text-anchor="start">GitHub Actions</text>
+<g fill="#2563eb" stroke="#fff" stroke-width="1.3"><rect x="588" y="89" width="15" height="17"/><rect x="584" y="92" width="8" height="4"/><rect x="584" y="99" width="8" height="4"/></g>
+<text x="500.0" y="132" font-size="11.5" fill="#1e293b" font-weight="400" text-anchor="middle">lint · test · build</text>
+<text x="500.0" y="148" font-size="11.5" fill="#1e293b" font-weight="400" text-anchor="middle">deploy</text>
+<rect x="705" y="80" width="230" height="112" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+<path d="M705,114 V90 Q705,80 715,80 H925 Q935,80 935,90 V114 Z" fill="#2563eb"/>
+<text x="717" y="102" font-size="13.5" fill="#fff" font-weight="700" text-anchor="start">Container Registry</text>
+<g fill="#2563eb" stroke="#fff" stroke-width="1.3"><rect x="908" y="89" width="15" height="17"/><rect x="904" y="92" width="8" height="4"/><rect x="904" y="99" width="8" height="4"/></g>
+<text x="820.0" y="132" font-size="11.5" fill="#1e293b" font-weight="400" text-anchor="middle">GHCR</text>
+<text x="820.0" y="148" font-size="11.5" fill="#1e293b" font-weight="400" text-anchor="middle">versioned images</text>
+<rect x="1010" y="80" width="230" height="112" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+<path d="M1010,114 V90 Q1010,80 1020,80 H1230 Q1240,80 1240,90 V114 Z" fill="#7c3aed"/>
+<text x="1022" y="102" font-size="13.5" fill="#fff" font-weight="700" text-anchor="start">Terraform</text>
+<g fill="#7c3aed" stroke="#fff" stroke-width="1.3"><rect x="1213" y="89" width="15" height="17"/><rect x="1209" y="92" width="8" height="4"/><rect x="1209" y="99" width="8" height="4"/></g>
+<text x="1125.0" y="132" font-size="11.5" fill="#1e293b" font-weight="400" text-anchor="middle">declares Azure</text>
+<text x="1125.0" y="148" font-size="11.5" fill="#1e293b" font-weight="400" text-anchor="middle">resources</text>
+<path d="M295,135 L385,135" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arrow-2563eb)"/>
+<path d="M615,135 L705,135" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arrow-2563eb)"/>
+<rect x="30" y="320" width="800" height="180" rx="14" fill="#fdfdff" stroke="#4f46e5" stroke-width="1.3" stroke-dasharray="6 5"/>
+<rect x="80" y="360" width="300" height="110" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
+<path d="M80,394 V370 Q80,360 90,360 H370 Q380,360 380,370 V394 Z" fill="#4f46e5"/>
+<text x="92" y="382" font-size="13.5" fill="#fff" font-weight="700" text-anchor="start">web-app + api-gateway</text>
+<g fill="#4f46e5" stroke="#fff" stroke-width="1.3"><rect x="353" y="369" width="15" height="17"/><rect x="349" y="372" width="8" height="4"/><rect x="349" y="379" width="8" height="4"/></g>
+<text x="230.0" y="412" font-size="11.5" fill="#1e293b" font-weight="400" text-anchor="middle">business requests</text>
+<rect x="480" y="360" width="300" height="110" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+<path d="M480,394 V370 Q480,360 490,360 H770 Q780,360 780,370 V394 Z" fill="#7c3aed"/>
+<text x="492" y="382" font-size="13.5" fill="#fff" font-weight="700" text-anchor="start">domain services</text>
+<g fill="#7c3aed" stroke="#fff" stroke-width="1.3"><rect x="753" y="369" width="15" height="17"/><rect x="749" y="372" width="8" height="4"/><rect x="749" y="379" width="8" height="4"/></g>
+<text x="630.0" y="412" font-size="11.5" fill="#1e293b" font-weight="400" text-anchor="middle">business logic and events</text>
+<path d="M380,415 L480,415" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arrow-7c3aed)"/>
+<path d="M500,192 L500.0,262.0 Q500,270 492.0,270.0 L238.0,270.0 Q230,270 230.0,278.0 L230,360" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arrow-2563eb)"/>
+<path d="M820,192 L820.0,247.0 Q820,255 812.0,255.0 L648.0,255.0 Q640,255 640.0,263.0 L640,360" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arrow-2563eb)"/>
+<path d="M1125,192 L1125.0,282.0 Q1125,290 1117.0,290.0 L798.0,290.0 Q790,290 790.0,298.0 L790,320" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arrow-7c3aed)"/>
+<rect x="30" y="560" width="800" height="150" rx="14" fill="#fcfdfe" stroke="#475569" stroke-width="1.3" stroke-dasharray="6 5"/>
+<rect x="55" y="595" width="220" height="92" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/>
+<path d="M55,629 V605 Q55,595 65,595 H265 Q275,595 275,605 V629 Z" fill="#475569"/>
+<text x="67" y="617" font-size="13.5" fill="#fff" font-weight="700" text-anchor="start">config repository</text>
+<g fill="#475569" stroke="#fff" stroke-width="1.3"><rect x="248" y="604" width="15" height="17"/><rect x="244" y="607" width="8" height="4"/><rect x="244" y="614" width="8" height="4"/></g>
+<text x="165.0" y="647" font-size="11.5" fill="#1e293b" font-weight="400" text-anchor="middle">external Git</text>
+<rect x="335" y="595" width="220" height="92" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/>
+<path d="M335,629 V605 Q335,595 345,595 H545 Q555,595 555,605 V629 Z" fill="#475569"/>
+<text x="347" y="617" font-size="13.5" fill="#fff" font-weight="700" text-anchor="start">config-service</text>
+<g fill="#475569" stroke="#fff" stroke-width="1.3"><rect x="528" y="604" width="15" height="17"/><rect x="524" y="607" width="8" height="4"/><rect x="524" y="614" width="8" height="4"/></g>
+<text x="445.0" y="647" font-size="11.5" fill="#1e293b" font-weight="400" text-anchor="middle">configuration</text>
+<rect x="595" y="595" width="210" height="92" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/>
+<path d="M595,629 V605 Q595,595 605,595 H795 Q805,595 805,605 V629 Z" fill="#475569"/>
+<text x="607" y="617" font-size="13.5" fill="#fff" font-weight="700" text-anchor="start">discovery-service</text>
+<g fill="#475569" stroke="#fff" stroke-width="1.3"><rect x="778" y="604" width="15" height="17"/><rect x="774" y="607" width="8" height="4"/><rect x="774" y="614" width="8" height="4"/></g>
+<text x="700.0" y="647" font-size="11.5" fill="#1e293b" font-weight="400" text-anchor="middle">registry</text>
+<path d="M275,640 L335,640" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow-475569)"/>
+<path d="M445,595 L445,500" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" stroke-dasharray="3 4" marker-end="url(#arrow-475569)"/>
+<path d="M700,595 L700,500" fill="none" stroke="#475569" stroke-width="2" stroke-linejoin="round" stroke-dasharray="3 4" marker-end="url(#arrow-475569)" marker-start="url(#arrow-475569)"/>
+<rect x="900" y="320" width="370" height="390" rx="14" fill="#fbfefd" stroke="#0f766e" stroke-width="1.3" stroke-dasharray="6 5"/>
+<rect x="960" y="360" width="250" height="92" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<path d="M960,394 V370 Q960,360 970,360 H1200 Q1210,360 1210,370 V394 Z" fill="#0f766e"/>
+<text x="972" y="382" font-size="13.5" fill="#fff" font-weight="700" text-anchor="start">Prometheus</text>
+<g fill="#0f766e" stroke="#fff" stroke-width="1.3"><rect x="1183" y="369" width="15" height="17"/><rect x="1179" y="372" width="8" height="4"/><rect x="1179" y="379" width="8" height="4"/></g>
+<text x="1085.0" y="412" font-size="11.5" fill="#1e293b" font-weight="400" text-anchor="middle">metrics</text>
+<rect x="960" y="490" width="250" height="80" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<path d="M960,524 V500 Q960,490 970,490 H1200 Q1210,490 1210,500 V524 Z" fill="#0f766e"/>
+<text x="972" y="512" font-size="13.5" fill="#fff" font-weight="700" text-anchor="start">Grafana</text>
+<g fill="#0f766e" stroke="#fff" stroke-width="1.3"><rect x="1183" y="499" width="15" height="17"/><rect x="1179" y="502" width="8" height="4"/><rect x="1179" y="509" width="8" height="4"/></g>
+<text x="1085.0" y="542" font-size="11.5" fill="#1e293b" font-weight="400" text-anchor="middle">dashboards</text>
+<rect x="960" y="605" width="250" height="85" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+<path d="M960,639 V615 Q960,605 970,605 H1200 Q1210,605 1210,615 V639 Z" fill="#0f766e"/>
+<text x="972" y="627" font-size="13.5" fill="#fff" font-weight="700" text-anchor="start">logs and traces</text>
+<g fill="#0f766e" stroke="#fff" stroke-width="1.3"><rect x="1183" y="614" width="15" height="17"/><rect x="1179" y="617" width="8" height="4"/><rect x="1179" y="624" width="8" height="4"/></g>
+<text x="1085.0" y="657" font-size="11.5" fill="#1e293b" font-weight="400" text-anchor="middle">JSON logs · OTel Collector</text>
+<path d="M960,400 L830,400" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="3 4" marker-end="url(#arrow-0f766e)"/>
+<path d="M1085,490 L1085,452" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#arrow-0f766e)"/>
+<path d="M830,470 L862.0,470.0 Q870,470 870.0,478.0 L870.0,637.0 Q870,645 878.0,645.0 L960,645" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="3 4" marker-end="url(#arrow-0f766e)"/>
+<rect x="46" y="28" width="122.2" height="24" rx="12" fill="#fff" stroke="#2563eb" stroke-width="1.2"/>
+<text x="107.1" y="44" font-size="11" fill="#2563eb" font-weight="700" text-anchor="middle">DELIVERY PLANE</text>
+<rect x="318.68" y="102" width="42.64" height="22" rx="11" fill="#fff" stroke="#2563eb" stroke-width="1"/>
+<text x="340" y="117" font-size="11" fill="#2563eb" font-weight="600" text-anchor="middle">push</text>
+<rect x="629.44" y="102" width="61.120000000000005" height="22" rx="11" fill="#fff" stroke="#2563eb" stroke-width="1"/>
+<text x="660" y="117" font-size="11" fill="#2563eb" font-weight="600" text-anchor="middle">publish</text>
+<rect x="46" y="308" width="282.8" height="24" rx="12" fill="#fff" stroke="#4f46e5" stroke-width="1.2"/>
+<text x="187.4" y="324" font-size="11" fill="#4f46e5" font-weight="700" text-anchor="middle">DATA PLANE · runtime on one Azure VM</text>
+<rect x="299.44" y="259" width="61.120000000000005" height="22" rx="11" fill="#fff" stroke="#2563eb" stroke-width="1"/>
+<text x="330" y="274" font-size="11" fill="#2563eb" font-weight="600" text-anchor="middle">deploys</text>
+<rect x="680.96" y="244" width="98.08000000000001" height="22" rx="11" fill="#fff" stroke="#2563eb" stroke-width="1"/>
+<text x="730" y="259" font-size="11" fill="#2563eb" font-weight="600" text-anchor="middle">images pulled</text>
+<rect x="891.68" y="279" width="196.64000000000001" height="22" rx="11" fill="#fff" stroke="#7c3aed" stroke-width="1"/>
+<text x="990" y="294" font-size="11" fill="#7c3aed" font-weight="600" text-anchor="middle">provisions the VM and network</text>
+<rect x="46" y="548" width="173.29999999999998" height="24" rx="12" fill="#fff" stroke="#475569" stroke-width="1.2"/>
+<text x="132.64999999999998" y="564" font-size="11" fill="#475569" font-weight="700" text-anchor="middle">RUNTIME CONTROL PLANE</text>
+<rect x="395.96" y="524" width="98.08000000000001" height="22" rx="11" fill="#fff" stroke="#475569" stroke-width="1"/>
+<text x="445" y="539" font-size="11" fill="#475569" font-weight="600" text-anchor="middle">configuration</text>
+<rect x="635.56" y="524" width="128.88" height="22" rx="11" fill="#fff" stroke="#475569" stroke-width="1"/>
+<text x="700" y="539" font-size="11" fill="#475569" font-weight="600" text-anchor="middle">register / look up</text>
+<rect x="916" y="308" width="158.7" height="24" rx="12" fill="#fff" stroke="#0f766e" stroke-width="1.2"/>
+<text x="995.35" y="324" font-size="11" fill="#0f766e" font-weight="700" text-anchor="middle">OBSERVABILITY PLANE</text>
+<rect x="867.52" y="367" width="54.96" height="22" rx="11" fill="#fff" stroke="#0f766e" stroke-width="1"/>
+<text x="895" y="382" font-size="11" fill="#0f766e" font-weight="600" text-anchor="middle">scrape</text>
+<rect x="1144.44" y="460" width="61.120000000000005" height="22" rx="11" fill="#fff" stroke="#0f766e" stroke-width="1"/>
+<text x="1175" y="475" font-size="11" fill="#0f766e" font-weight="600" text-anchor="middle">queries</text>
+<rect x="833.28" y="584" width="73.44" height="22" rx="11" fill="#fff" stroke="#0f766e" stroke-width="1"/>
+<text x="870" y="599" font-size="11" fill="#0f766e" font-weight="600" text-anchor="middle">telemetry</text>
+</svg>

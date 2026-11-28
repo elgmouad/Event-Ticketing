@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber
+    participant O as Organizer
+    participant E as event-service
+    participant K as Kafka
+    participant B as booking-service
+    participant P as payment-service
+    O->>E: POST /events/{id}/publication
+    Note over E: set PUBLISHED, write outbox
+    E-->>O: 200
+    E->>K: EventPublished
+    K->>B: EventPublished
+    Note over B: create inventory per ticket category
+    O->>E: POST /events/{id}/cancellation
+    E-->>O: 202
+    E->>K: EventCancelled
+    K->>B: EventCancelled
+    Note over B: close sales, cancel bookings
+    B->>K: RefundRequested for each paid booking
+    K->>P: RefundRequested
+    P->>K: PaymentRefunded
+    K->>B: PaymentRefunded

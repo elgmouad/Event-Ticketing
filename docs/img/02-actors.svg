@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="580" viewBox="0 0 1100 580" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="Actors and generalization">
+<title>Actors and generalization</title>
+<defs><marker id="triangle-1e293b" viewBox="-1 -1 12 12" refX="10" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#fff" stroke="#1e293b" stroke-width="1.2"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="40" y="34" font-size="15" fill="#1e293b" font-weight="700" text-anchor="start">Human actors</text>
+<g fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round"><circle cx="110" cy="76" r="10" fill="#fff"/><path d="M110,86 V110 M92,96 H128 M110,110 L96,130 M110,110 L124,130"/></g>
+<text x="110" y="148" font-size="13" fill="#1e293b" font-weight="700" text-anchor="middle">Visitor</text>
+<text x="110" y="164" font-size="11" fill="#64748b" font-weight="400" text-anchor="middle" font-style="italic">anonymous</text>
+<g fill="none" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round"><circle cx="380" cy="76" r="10" fill="#fff"/><path d="M380,86 V110 M362,96 H398 M380,110 L366,130 M380,110 L394,130"/></g>
+<text x="380" y="148" font-size="13" fill="#1e293b" font-weight="700" text-anchor="middle">Account Holder</text>
+<text x="380" y="164" font-size="11" fill="#64748b" font-weight="400" text-anchor="middle" font-style="italic">abstract actor</text>
+<g fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round"><circle cx="290" cy="246" r="10" fill="#fff"/><path d="M290,256 V280 M272,266 H308 M290,280 L276,300 M290,280 L304,300"/></g>
+<text x="290" y="318" font-size="13" fill="#1e293b" font-weight="700" text-anchor="middle">Customer</text>
+<text x="290" y="334" font-size="11" fill="#64748b" font-weight="400" text-anchor="middle" font-style="italic">books tickets</text>
+<g fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round"><circle cx="470" cy="246" r="10" fill="#fff"/><path d="M470,256 V280 M452,266 H488 M470,280 L456,300 M470,280 L484,300"/></g>
+<text x="470" y="318" font-size="13" fill="#1e293b" font-weight="700" text-anchor="middle">Administrator</text>
+<text x="470" y="334" font-size="11" fill="#64748b" font-weight="400" text-anchor="middle" font-style="italic">approves organizers</text>
+<g fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round"><circle cx="290" cy="416" r="10" fill="#fff"/><path d="M290,426 V450 M272,436 H308 M290,450 L276,470 M290,450 L304,470"/></g>
+<text x="290" y="488" font-size="13" fill="#1e293b" font-weight="700" text-anchor="middle">Organizer</text>
+<text x="290" y="504" font-size="11" fill="#64748b" font-weight="400" text-anchor="middle" font-style="italic">manages own events</text>
+<path d="M290,232 L355,176" fill="none" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#triangle-1e293b)"/>
+<path d="M470,232 L405,176" fill="none" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#triangle-1e293b)"/>
+<path d="M290,403 L290,342" fill="none" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#triangle-1e293b)"/>
+<path d="M590,30 V540" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="5 5"/>
+<text x="630" y="34" font-size="15" fill="#1e293b" font-weight="700" text-anchor="start">Non-human actors</text>
+<g fill="none" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round"><circle cx="720" cy="126" r="10" fill="#fff"/><path d="M720,136 V160 M702,146 H738 M720,160 L706,180 M720,160 L734,180"/></g>
+<text x="720" y="198" font-size="13" fill="#1e293b" font-weight="700" text-anchor="middle">Payment Provider</text>
+<text x="720" y="214" font-size="11" fill="#64748b" font-weight="400" text-anchor="middle" font-style="italic">secondary, external</text>
+<g fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round"><circle cx="930" cy="126" r="10" fill="#fff"/><path d="M930,136 V160 M912,146 H948 M930,160 L916,180 M930,160 L944,180"/></g>
+<text x="930" y="198" font-size="13" fill="#1e293b" font-weight="700" text-anchor="middle">Scheduler</text>
+<text x="930" y="214" font-size="11" fill="#64748b" font-weight="400" text-anchor="middle" font-style="italic">time-triggered</text>
+<rect x="630" y="300" width="430" height="92" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<path d="M668,336 H718" stroke="#1e293b" stroke-width="1.4"/><path d="M718,329 L732,336 L718,343 Z" fill="#fff" stroke="#1e293b"/>
+<text x="750" y="340" font-size="12" fill="#1e293b" font-weight="400" text-anchor="start">UML generalization: the child actor</text>
+<text x="750" y="358" font-size="12" fill="#1e293b" font-weight="400" text-anchor="start">inherits the parent's use cases</text>
+</svg>

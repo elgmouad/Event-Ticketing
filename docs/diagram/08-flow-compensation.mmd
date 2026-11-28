@@ -1,0 +1,31 @@
+sequenceDiagram
+    autonumber
+    participant B as booking-service
+    participant K as Kafka
+    participant P as payment-service
+    participant X as Payment provider
+    B->>K: PaymentRequested
+    K->>P: PaymentRequested
+    P->>X: charge
+    alt Payment declined
+        X-->>P: declined
+        P->>K: PaymentFailed
+        K->>B: PaymentFailed
+        Note over B: REJECTED, release stock
+    else Provider unavailable, no charge made
+        P->>K: PaymentUnavailable
+        K->>B: PaymentUnavailable
+        Note over B: back to HELD if hold is still valid
+    else Success arrives after expiry
+        Note over B: EXPIRED, release stock
+        X-->>P: approved
+        P->>K: PaymentSucceeded
+        K->>B: PaymentSucceeded
+        B->>K: RefundRequested
+        K->>P: RefundRequested
+        P->>X: refund
+        X-->>P: refunded
+        P->>K: PaymentRefunded
+        K->>B: PaymentRefunded
+        Note over B: REFUNDED
+    end

@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    participant U as User
+    participant W as web-app
+    participant G as api-gateway
+    participant A as auth-service
+    participant S as Domain service
+    U->>W: email and password
+    W->>G: POST /auth/login over HTTPS
+    G->>A: forward
+    A-->>W: access token + refresh cookie
+    W->>G: request with Bearer token
+    G->>S: forward
+    S->>A: fetch public keys (JWKS, cached)
+    Note over S: verify signature, expiry, role, ownership
+    S-->>W: response
+    W->>G: POST /auth/refresh with cookie
+    G->>A: forward
+    A-->>W: new access token, rotated cookie

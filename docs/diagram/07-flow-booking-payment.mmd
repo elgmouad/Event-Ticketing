@@ -1,0 +1,25 @@
+sequenceDiagram
+    autonumber
+    participant C as Customer
+    participant G as api-gateway
+    participant B as booking-service
+    participant K as Kafka
+    participant P as payment-service
+    participant X as Payment provider
+    C->>G: POST /bookings
+    G->>B: forward with access token
+    Note over B: one transaction:<br/>reserve stock, append event, write outbox
+    B-->>C: 201 HELD, expiresAt
+    C->>G: POST /bookings/{id}/checkout
+    G->>B: forward
+    B-->>C: 202 PAYMENT_PENDING
+    B->>K: PaymentRequested
+    K->>P: PaymentRequested
+    P->>X: charge with idempotency key
+    X-->>P: approved
+    P->>K: PaymentSucceeded
+    K->>B: PaymentSucceeded
+    Note over B: confirm booking
+    C->>G: GET /bookings/{id}
+    G->>B: forward
+    B-->>C: 200 CONFIRMED
