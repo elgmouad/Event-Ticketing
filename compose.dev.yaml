@@ -1,0 +1,9 @@
+# Optional, for development and tests: publishes internal tools on this machine only.
+#   docker compose -f compose.yaml -f compose.dev.yaml up -d --build --wait
+services:
+  discovery-service:
+    ports:
+      - "127.0.0.1:8761:8761"
+  config-service:
+    ports:
+      - "127.0.0.1:8888:8888"
