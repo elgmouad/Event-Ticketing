@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Checks a running local environment started with compose.yaml and compose.dev.yaml.
+# Requires curl and python3.
+set -euo pipefail
+
+export COMPOSE_FILE="${COMPOSE_FILE:-compose.yaml:compose.dev.yaml}"
+WEB_URL="${WEB_URL:-http://127.0.0.1:8000}"
+CONFIG_URL="${CONFIG_URL:-http://127.0.0.1:8888}"
+EUREKA_URL="${EUREKA_URL:-http://127.0.0.1:8761}"
+EXPECTED="API-GATEWAY AUTH-SERVICE BOOKING-SERVICE CONFIG-SERVICE EVENT-SERVICE PAYMENT-SERVICE"
+
+fail() { echo "FAIL: $*" >&2; exit 1; }
+
+# retry <seconds> <command...>
+retry() {
+  local deadline=$((SECONDS + $1))
+  shift
+  until "$@"; do
+    [ "$SECONDS" -lt "$deadline" ] || return 1
+    sleep 5
+  done
+}
+
+registered() {
+  local up
+  up=$(curl -fsS -H 'Accept: application/json' "$EUREKA_URL/eureka/apps" | python3 -c '
+import json, sys
+apps = json.load(sys.stdin)["applications"]["application"]
+print(" ".join(sorted(a["name"] for a in apps if any(i["status"] == "UP" for i in a["instance"]))))') || return 1
+  [ "$up" = "$EXPECTED" ]
+}
+
+# A forwarded request to a missing endpoint returns 404. Without an available instance it returns 503.
+forwarded() {
+  [ "$(curl -s -o /dev/null -w '%{http_code}' "$WEB_URL$1")" = "404" ]
+}
+
+database() {
+  docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$1" -Atc "$2"' sh "$1" "$2"
+}
+
+echo "1. Web application"
+curl -fsS "$WEB_URL/healthz" > /dev/null || fail "web health check"
+curl -fsS "$WEB_URL/" | grep -q '<app-root' || fail "web page"
+
+echo "2. Configuration served from the Git repository"
+curl -fsS "$CONFIG_URL/auth-service/default" | grep -q 'application.yml' || fail "configuration not served"
+
+echo "3. Registration in the service registry"
+retry 180 registered || fail "expected these services to be UP: $EXPECTED"
+
+echo "4. Routing through web application and gateway"
+for path in /api/v1/auth/smoke /api/v1/events/smoke /api/v1/bookings/smoke /api/v1/organizer/events/1/sales; do
+  retry 90 forwarded "$path" || fail "$path is not forwarded to a service"
+done
+
+echo "5. One database per service"
+for name in auth event booking payment; do
+  owner=$(database postgres "select pg_get_userbyid(datdba) from pg_database where datname = '${name}_db'")
+  [ "$owner" = "${name}_user" ] || fail "database ${name}_db"
+done
+
+echo "6. Data survives the replacement of the database container"
+database auth_db "create table smoke_persistence (id int); insert into smoke_persistence values (42)" > /dev/null
+docker compose rm -sf postgres > /dev/null
+docker compose up -d --wait postgres > /dev/null
+[ "$(database auth_db 'select id from smoke_persistence')" = "42" ] || fail "data was lost"
+database auth_db "drop table smoke_persistence" > /dev/null
+
+echo "All smoke tests passed."
