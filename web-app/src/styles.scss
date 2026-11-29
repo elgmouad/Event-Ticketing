@@ -1,0 +1,217 @@
+/* Design tokens and base styles shared by all components. */
+:root {
+  --color-header: #14304f;
+  --color-primary: #1d5fa8;
+  --color-text: #1c2733;
+  --color-muted: #55657a;
+  --color-border: #d9e0e8;
+  --color-background: #f6f8fb;
+  --color-surface: #ffffff;
+  --color-danger: #a32020;
+  --color-success: #17663a;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    Arial,
+    sans-serif;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
+a {
+  color: var(--color-primary);
+}
+
+:focus-visible {
+  outline: 3px solid #f0a202;
+  outline-offset: 2px;
+}
+
+/* Forms and messages used by several pages. */
+.form {
+  display: grid;
+  gap: 1rem;
+  max-width: 24rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  font: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  background: var(--color-surface);
+}
+
+.field [aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.field-help,
+.field-error {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.field-error {
+  color: var(--color-danger);
+}
+
+.button {
+  justify-self: start;
+  padding: 0.55rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--color-primary);
+  border: 0;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.alert,
+.notice {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid;
+  border-radius: 0.375rem;
+  background: var(--color-surface);
+}
+
+.alert {
+  color: var(--color-danger);
+}
+
+.notice {
+  color: var(--color-success);
+}
+
+.form-wide {
+  max-width: 40rem;
+}
+
+.form fieldset {
+  display: grid;
+  gap: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+}
+
+.category {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.category input {
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  font: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+}
+
+.link-button {
+  justify-self: start;
+  padding: 0;
+  font: inherit;
+  color: var(--color-primary);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.cards {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: 1rem 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.card h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.badge {
+  padding: 0.1rem 0.5rem;
+  font-size: 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+}
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.search label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.search input,
+.search select {
+  padding: 0.5rem 0.65rem;
+  font: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+}
+
+.link-button:disabled {
+  color: var(--color-muted);
+  cursor: default;
+}
+
+.description {
+  white-space: pre-line;
+}

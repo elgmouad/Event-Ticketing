@@ -1,0 +1,32 @@
+<h2>Become an organizer</h2>
+
+@if (sent()) {
+  <p class="notice" role="status">
+    Your request was sent. An administrator will review it. After an approval, sign out and sign in
+    again to get the new role.
+  </p>
+} @else {
+  <p>Organizers can create and publish events. An administrator reviews each request.</p>
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (errorMessage()) {
+      <p class="alert" role="alert">{{ errorMessage() }}</p>
+    }
+    <div class="field">
+      <label for="justification">Why do you want to organize events?</label>
+      <textarea
+        id="justification"
+        rows="4"
+        maxlength="500"
+        formControlName="justification"
+        [attr.aria-invalid]="invalid()"
+        aria-describedby="justification-help"
+      ></textarea>
+      <p id="justification-help" class="field-help" [class.field-error]="invalid()">
+        Required, 500 characters at most.
+      </p>
+    </div>
+    <button class="button" type="submit" [disabled]="sending()">
+      {{ sending() ? 'Sending…' : 'Send request' }}
+    </button>
+  </form>
+}

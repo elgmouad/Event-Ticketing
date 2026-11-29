@@ -1,0 +1,34 @@
+<a class="skip-link" href="#main-content" (click)="main.focus(); $event.preventDefault()">
+  Skip to content
+</a>
+
+<header class="header">
+  <a class="brand" routerLink="/">Event Ticketing</a>
+  <nav class="nav" aria-label="Account">
+    @if (session.account(); as account) {
+      @if (session.hasRole('CUSTOMER')) {
+        <a routerLink="/bookings">My bookings</a>
+      }
+      @if (session.hasRole('ORGANIZER')) {
+        <a routerLink="/organizer/events">My events</a>
+      }
+      @if (session.hasRole('ADMIN')) {
+        <a routerLink="/admin/organizer-requests">Organizer requests</a>
+      }
+      <a routerLink="/account">{{ account.name }}</a>
+      <button type="button" class="nav-button" (click)="signOut()">Sign out</button>
+    } @else {
+      <a routerLink="/sign-in">Sign in</a>
+      <a routerLink="/register">Create account</a>
+    }
+  </nav>
+</header>
+
+<main #main id="main-content" class="content" tabindex="-1">
+  @if (signOutFailed()) {
+    <p class="alert" role="alert">You could not be signed out. Try again.</p>
+  }
+  <router-outlet />
+</main>
+
+<footer class="footer">University event ticketing platform</footer>

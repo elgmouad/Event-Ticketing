@@ -1,0 +1,22 @@
+<h1>My bookings</h1>
+
+@if (errorMessage()) {
+  <p class="alert" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (bookings(); as list) {
+  <ul class="cards">
+    @for (booking of list; track booking.id) {
+      <li class="card">
+        <a [routerLink]="['/bookings', booking.id]">{{ booking.eventTitle }}</a>
+        <span class="badge">{{ booking.status }}</span>
+        <p>
+          {{ booking.quantity }} × {{ booking.categoryName }}, booked on
+          {{ booking.createdAt | date: 'medium' }}
+        </p>
+      </li>
+    } @empty {
+      <li>You have no booking yet. <a routerLink="/">Find an event</a></li>
+    }
+  </ul>
+}

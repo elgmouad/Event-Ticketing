@@ -1,0 +1,60 @@
+<h1>University events</h1>
+<p>Discover university events and book your tickets.</p>
+
+<form class="search" [formGroup]="form" (ngSubmit)="search()" role="search">
+  <label>Search <input type="search" formControlName="q" maxlength="100" /></label>
+  <label>
+    Type
+    <select formControlName="type">
+      <option value="">All types</option>
+      @for (type of types; track type) {
+        <option [value]="type">{{ type }}</option>
+      }
+    </select>
+  </label>
+  <button class="button" type="submit">Search</button>
+</form>
+
+@if (failed()) {
+  <p class="alert" role="alert">The events could not be loaded. Try again later.</p>
+}
+
+@if (result(); as page) {
+  <ul class="cards">
+    @for (event of page.items; track event.id) {
+      <li class="card">
+        <h2>
+          <a [routerLink]="['/events', event.id]">{{ event.title }}</a>
+        </h2>
+        <p>{{ event.startsAt | date: 'medium' }} · {{ event.venue }}</p>
+        <p>
+          <span class="badge">{{ event.type }}</span>
+        </p>
+      </li>
+    } @empty {
+      <li>No event matches your search.</li>
+    }
+  </ul>
+
+  @if (page.totalPages > 1) {
+    <nav class="actions" aria-label="Pages">
+      <button
+        type="button"
+        class="link-button"
+        [disabled]="page.page === 0"
+        (click)="goTo(page.page - 1)"
+      >
+        Previous
+      </button>
+      <span>Page {{ page.page + 1 }} of {{ page.totalPages }}</span>
+      <button
+        type="button"
+        class="link-button"
+        [disabled]="page.page + 1 >= page.totalPages"
+        (click)="goTo(page.page + 1)"
+      >
+        Next
+      </button>
+    </nav>
+  }
+}

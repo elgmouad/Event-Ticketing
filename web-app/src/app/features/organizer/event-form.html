@@ -1,0 +1,61 @@
+<h1>{{ editing ? 'Edit event' : 'Create an event' }}</h1>
+
+@if (errorMessage()) {
+  <div class="alert" role="alert">
+    <p>{{ errorMessage() }}</p>
+    @for (problem of problems(); track problem) {
+      <p>{{ problem }}</p>
+    }
+  </div>
+}
+
+@if (ready()) {
+  <form class="form form-wide" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="title">Title</label>
+      <input id="title" formControlName="title" />
+    </div>
+    <div class="field">
+      <label for="description">Description</label>
+      <textarea id="description" rows="4" formControlName="description"></textarea>
+    </div>
+    <div class="field">
+      <label for="type">Type</label>
+      <select id="type" formControlName="type">
+        @for (type of types; track type) {
+          <option [value]="type">{{ type }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="venue">Venue</label>
+      <input id="venue" formControlName="venue" />
+    </div>
+    <div class="field">
+      <label for="startsAt">Start date and time</label>
+      <input id="startsAt" type="datetime-local" formControlName="startsAt" />
+    </div>
+
+    <fieldset formArrayName="ticketCategories">
+      <legend>Ticket categories</legend>
+      @for (category of categories.controls; track category; let index = $index) {
+        <div class="category" [formGroupName]="index">
+          <label>Name <input formControlName="name" /></label>
+          <label>Price (EUR) <input formControlName="price" inputmode="decimal" /></label>
+          <label>Capacity <input type="number" min="1" formControlName="capacity" /></label>
+          <button type="button" class="link-button" (click)="removeCategory(index)">Remove</button>
+        </div>
+      }
+      <button type="button" class="link-button" (click)="addCategory()">Add a category</button>
+    </fieldset>
+
+    <p class="field-help">
+      Publication needs a description, a venue, a category and a future date.
+    </p>
+
+    <button class="button" type="submit" [disabled]="sending()">
+      {{ sending() ? 'Saving…' : 'Save' }}
+    </button>
+  </form>
+}
+<p><a routerLink="/organizer/events">Back to my events</a></p>
