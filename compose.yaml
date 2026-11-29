@@ -122,6 +122,11 @@ services:
       CONFIG_SERVER_URL: http://config-service:8888
       EUREKA_URL: http://discovery-service:8761/eureka/
       EUREKA_INSTANCE_HOSTNAME: booking-service
+      DB_URL: jdbc:postgresql://postgres:5432/booking_db
+      DB_USERNAME: booking_user
+      DB_PASSWORD: ${BOOKING_DB_PASSWORD:?set BOOKING_DB_PASSWORD in .env}
+      AUTH_JWKS_URI: http://auth-service:8081/.well-known/jwks.json
+      EVENT_SERVICE_URL: http://event-service:8082
     networks: [backend, data]
     depends_on:
       config-service:
