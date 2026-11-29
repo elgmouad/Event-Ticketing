@@ -30,8 +30,23 @@ public record Booking(UUID id, UUID customerId, UUID eventId, UUID categoryId, S
     }
 
     public Booking apply(BookingEvent event) {
-        // No event can follow TicketsHeld yet.
-        throw new IllegalStateException(event.type() + " cannot follow the state " + status + ".");
+        return switch (event) {
+            case BookingEvent.HoldExpired ignored -> move(BookingStatus.HELD, BookingStatus.EXPIRED);
+            case BookingEvent.TicketsHeld ignored ->
+                    throw new IllegalStateException("TicketsHeld can only start a history.");
+        };
+    }
+
+    public boolean isOverdue(Instant now) {
+        return status == BookingStatus.HELD && !expiresAt.isAfter(now);
+    }
+
+    private Booking move(BookingStatus from, BookingStatus to) {
+        if (status != from) {
+            throw new IllegalStateException("A booking in state " + status + " cannot become " + to + ".");
+        }
+        return new Booking(id, customerId, eventId, categoryId, eventTitle, categoryName, quantity, unitPrice,
+                currency, to, expiresAt, createdAt, version + 1);
     }
 
     public BigDecimal totalAmount() {

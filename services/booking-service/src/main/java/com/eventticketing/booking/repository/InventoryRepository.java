@@ -99,6 +99,14 @@ public class InventoryRepository {
                 .update() == 1;
     }
 
+    /** Frees reserved tickets. The check constraint refuses to free more than what is reserved. */
+    public void release(UUID categoryId, int quantity) {
+        database.sql("update category_stock set reserved = reserved - :quantity where category_id = :categoryId")
+                .param("categoryId", categoryId)
+                .param("quantity", quantity)
+                .update();
+    }
+
     private static Stock map(java.sql.ResultSet row) throws java.sql.SQLException {
         return new Stock(row.getObject("category_id", UUID.class), row.getObject("event_id", UUID.class),
                 row.getString("title"), row.getObject("starts_at", OffsetDateTime.class).toInstant(),
