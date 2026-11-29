@@ -1,0 +1,28 @@
+<h1>Sign in</h1>
+
+<form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @if (errorMessage()) {
+    <p class="alert" role="alert">{{ errorMessage() }}</p>
+  }
+
+  <div class="field">
+    <label for="email">Email</label>
+    <input id="email" type="email" formControlName="email" autocomplete="username" />
+  </div>
+
+  <div class="field">
+    <label for="password">Password</label>
+    <input
+      id="password"
+      type="password"
+      formControlName="password"
+      autocomplete="current-password"
+    />
+  </div>
+
+  <button class="button" type="submit" [disabled]="sending()">
+    {{ sending() ? 'Signing in…' : 'Sign in' }}
+  </button>
+</form>
+
+<p>No account yet? <a routerLink="/register">Create an account</a></p>
