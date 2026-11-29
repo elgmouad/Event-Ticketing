@@ -1,0 +1,42 @@
+<h1>Organizer requests</h1>
+
+@if (message()) {
+  <p class="notice" role="status">{{ message() }}</p>
+}
+@if (errorMessage()) {
+  <p class="alert" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (requests(); as list) {
+  <ul class="cards">
+    @for (request of list; track request.id) {
+      <li class="card">
+        <strong>{{ request.applicantName }}</strong> ({{ request.applicantEmail }}),
+        {{ request.createdAt | date: 'medium' }}
+        <p class="description">{{ request.justification }}</p>
+        <p class="actions">
+          <button
+            type="button"
+            class="button"
+            [disabled]="deciding() !== null"
+            [attr.aria-label]="'Approve the request of ' + request.applicantName"
+            (click)="decide(request, 'APPROVE')"
+          >
+            Approve
+          </button>
+          <button
+            type="button"
+            class="link-button"
+            [disabled]="deciding() !== null"
+            [attr.aria-label]="'Reject the request of ' + request.applicantName"
+            (click)="decide(request, 'REJECT')"
+          >
+            Reject
+          </button>
+        </p>
+      </li>
+    } @empty {
+      <li>No request is waiting for review.</li>
+    }
+  </ul>
+}
