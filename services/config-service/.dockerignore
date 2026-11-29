@@ -1,0 +1,4 @@
+# Only the files needed by the build are sent to Docker.
+*
+!pom.xml
+!src
