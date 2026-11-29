@@ -21,7 +21,8 @@ spring:
             - id: events
               uri: lb://event-service
               predicates:
-                - Path=/api/v1/events/**,/api/v1/organizer/events
+                # Listed one by one: /events/{id}/details is answered by the gateway itself.
+                - Path=/api/v1/events,/api/v1/events/{id},/api/v1/events/{id}/publication,/api/v1/events/{id}/cancellation,/api/v1/organizer/events
             - id: bookings
               uri: lb://booking-service
               predicates:
