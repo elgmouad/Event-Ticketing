@@ -1,0 +1,32 @@
+@if (errorMessage()) {
+  <p class="alert" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (event(); as event) {
+  <h1>{{ event.title }}</h1>
+  <p>
+    {{ event.startsAt | date: 'full' }}, {{ event.startsAt | date: 'shortTime' }} ·
+    {{ event.venue }}
+  </p>
+  <p>
+    <span class="badge">{{ event.type }}</span>
+    @if (event.status !== 'PUBLISHED') {
+      <span class="badge">{{ event.status }}</span>
+    }
+  </p>
+  <p class="description">{{ event.description }}</p>
+
+  <h2>Tickets</h2>
+  <ul class="cards">
+    @for (category of event.ticketCategories; track category.id) {
+      <li class="card">
+        <strong>{{ category.name }}</strong>:
+        {{ category.price === '0.00' ? 'Free' : category.price + ' ' + category.currency }}
+      </li>
+    } @empty {
+      <li>No ticket category yet.</li>
+    }
+  </ul>
+}
+
+<p><a routerLink="/">All events</a></p>

@@ -9,6 +9,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/home/home').then((m) => m.Home),
   },
   {
+    path: 'events/:id',
+    title: 'Event | Event Ticketing',
+    loadComponent: () => import('./features/event-detail/event-detail').then((m) => m.EventDetail),
+  },
+  {
     path: 'register',
     title: 'Create an account | Event Ticketing',
     loadComponent: () => import('./features/register/register').then((m) => m.Register),
