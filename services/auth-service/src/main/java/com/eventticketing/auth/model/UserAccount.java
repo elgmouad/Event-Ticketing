@@ -73,6 +73,10 @@ public class UserAccount {
         return passwordHash;
     }
 
+    public void grant(Role role) {
+        roles.add(role);
+    }
+
     public Set<Role> getRoles() {
         return Collections.unmodifiableSet(roles);
     }

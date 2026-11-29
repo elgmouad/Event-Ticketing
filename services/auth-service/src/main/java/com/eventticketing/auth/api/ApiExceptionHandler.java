@@ -3,8 +3,10 @@ package com.eventticketing.auth.api;
 import com.eventticketing.auth.service.EmailAlreadyRegisteredException;
 import com.eventticketing.auth.service.InvalidCredentialsException;
 import com.eventticketing.auth.service.InvalidRefreshTokenException;
+import com.eventticketing.auth.service.OrganizerRequestProblem;
 import java.net.URI;
 import java.util.List;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -40,6 +42,18 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(CsrfRejectedException.class)
     ProblemDetail csrfRejected(CsrfRejectedException exception) {
         return problem(HttpStatus.FORBIDDEN, "csrf-rejected", "Request rejected", exception);
+    }
+
+    @ExceptionHandler(OrganizerRequestProblem.class)
+    ProblemDetail organizerRequest(OrganizerRequestProblem exception) {
+        return problem(HttpStatus.valueOf(exception.kind().status()), exception.kind().type(),
+                "Organizer request refused", exception);
+    }
+
+    /** Another transaction decided the same request first. */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ProblemDetail concurrentChange(OptimisticLockingFailureException exception) {
+        return organizerRequest(new OrganizerRequestProblem(OrganizerRequestProblem.Kind.ALREADY_PROCESSED));
     }
 
     @Override
