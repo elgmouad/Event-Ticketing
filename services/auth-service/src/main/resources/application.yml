@@ -35,3 +35,6 @@ auth:
   bootstrap:
     admin-email: ${ADMIN_EMAIL:}
     admin-password: ${ADMIN_PASSWORD:}
+    # Demonstration account with the ORGANIZER role. Leave empty outside demonstrations.
+    organizer-email: ${DEMO_ORGANIZER_EMAIL:}
+    organizer-password: ${DEMO_ORGANIZER_PASSWORD:}
