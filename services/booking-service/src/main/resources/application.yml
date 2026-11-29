@@ -24,5 +24,7 @@ auth:
 booking:
   # BR-02: how long tickets stay held.
   hold-duration: 10m
+  # How often overdue holds are searched.
+  expiry-interval: PT30S
   # Temporary synchronization of event data, until events arrive through Kafka.
   event-service-url: ${EVENT_SERVICE_URL:http://localhost:8082}

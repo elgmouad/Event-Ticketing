@@ -23,4 +23,8 @@ public sealed interface BookingEvent {
             String categoryName, int quantity, BigDecimal unitPrice, String currency, Instant expiresAt,
             Instant occurredAt) implements BookingEvent {
     }
+
+    /** The booking was not completed in time. Its tickets are free again. */
+    record HoldExpired(UUID bookingId, Instant occurredAt) implements BookingEvent {
+    }
 }

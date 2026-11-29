@@ -4,8 +4,10 @@ import com.eventticketing.booking.model.Booking;
 import com.eventticketing.booking.model.BookingStatus;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -43,6 +45,52 @@ public class BookingViewRepository {
                 .param("createdAt", booking.createdAt().atOffset(ZoneOffset.UTC))
                 .param("version", booking.version())
                 .update();
+    }
+
+    /** Writes a new state. Only the state and the version of a booking ever change. */
+    public void update(Booking booking) {
+        int changed = database.sql("""
+                        update booking_view set status = :status, version = :version
+                        where booking_id = :id and version = :version - 1
+                        """)
+                .param("status", booking.status().name())
+                .param("version", booking.version())
+                .param("id", booking.id())
+                .update();
+        if (changed != 1) {
+            throw new IllegalStateException("The read model of booking " + booking.id() + " is out of step.");
+        }
+    }
+
+    public Optional<Booking> find(UUID bookingId) {
+        return database.sql("select * from booking_view where booking_id = :id")
+                .param("id", bookingId)
+                .query((row, number) -> map(row))
+                .optional();
+    }
+
+    /** Held bookings whose time has ended, oldest first. */
+    public List<UUID> overdueHolds(Instant now, int limit) {
+        return database.sql("""
+                        select booking_id from booking_view
+                        where status = 'HELD' and expires_at <= :now
+                        order by expires_at limit :limit
+                        """)
+                .param("now", now.atOffset(ZoneOffset.UTC))
+                .param("limit", limit)
+                .query(UUID.class)
+                .list();
+    }
+
+    public Optional<UUID> overdueHoldOf(UUID customerId, Instant now) {
+        return database.sql("""
+                        select booking_id from booking_view
+                        where customer_id = :customerId and status = 'HELD' and expires_at <= :now
+                        """)
+                .param("customerId", customerId)
+                .param("now", now.atOffset(ZoneOffset.UTC))
+                .query(UUID.class)
+                .optional();
     }
 
     /** The owner is part of the query, so the booking of another customer is simply not found. */

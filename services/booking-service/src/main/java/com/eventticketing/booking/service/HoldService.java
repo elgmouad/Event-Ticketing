@@ -28,12 +28,13 @@ public class HoldService {
     private final IdempotencyRepository idempotencyKeys;
     private final OutboxRepository outbox;
     private final TransactionTemplate transaction;
+    private final HoldExpiryService expiry;
     private final Clock clock;
     private final Duration holdDuration;
 
     public HoldService(InventoryService inventoryService, InventoryRepository inventory, BookingEventStore eventStore,
             BookingViewRepository bookings, IdempotencyRepository idempotencyKeys, OutboxRepository outbox,
-            TransactionTemplate transaction, Clock clock,
+            TransactionTemplate transaction, HoldExpiryService expiry, Clock clock,
             @Value("${booking.hold-duration}") Duration holdDuration) {
         this.inventoryService = inventoryService;
         this.inventory = inventory;
@@ -42,6 +43,7 @@ public class HoldService {
         this.idempotencyKeys = idempotencyKeys;
         this.outbox = outbox;
         this.transaction = transaction;
+        this.expiry = expiry;
         this.clock = clock;
         this.holdDuration = holdDuration;
     }
@@ -53,6 +55,7 @@ public class HoldService {
         if (repeated.isPresent()) {
             return repeated.get();
         }
+        expiry.expireOverdueHoldOf(customerId);
         // Only an unknown category needs event-service: booking keeps working while that service is down.
         if (inventory.find(eventId, categoryId).isEmpty()) {
             try {
