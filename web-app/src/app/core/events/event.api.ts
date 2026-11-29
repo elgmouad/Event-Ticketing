@@ -35,6 +35,14 @@ export interface EventDraft {
   ticketCategories: (Omit<TicketCategory, 'id'> & { id: string | null })[];
 }
 
+export interface EventDetails {
+  event: UniversityEvent;
+  availability: {
+    status: 'AVAILABLE' | 'UNKNOWN';
+    categories: { categoryId: string; available: number }[];
+  };
+}
+
 export interface EventPage {
   items: UniversityEvent[];
   page: number;
@@ -66,6 +74,11 @@ export class EventApi {
 
   get(id: string): Observable<UniversityEvent> {
     return this.http.get<UniversityEvent>(`/api/v1/events/${encodeURIComponent(id)}`);
+  }
+
+  /** The event together with its remaining tickets, composed by the gateway. */
+  details(id: string): Observable<EventDetails> {
+    return this.http.get<EventDetails>(`/api/v1/events/${encodeURIComponent(id)}/details`);
   }
 
   ownEvents(): Observable<UniversityEvent[]> {

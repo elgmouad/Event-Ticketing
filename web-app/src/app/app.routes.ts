@@ -14,6 +14,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/event-detail/event-detail').then((m) => m.EventDetail),
   },
   {
+    path: 'bookings/:id',
+    title: 'Booking | Event Ticketing',
+    canActivate: [signedInGuard],
+    loadComponent: () => import('./features/booking/booking-page').then((m) => m.BookingPage),
+  },
+  {
     path: 'register',
     title: 'Create an account | Event Ticketing',
     loadComponent: () => import('./features/register/register').then((m) => m.Register),

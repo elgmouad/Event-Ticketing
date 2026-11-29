@@ -4,6 +4,10 @@ spring:
   config:
     # "optional:" lets the service start without config-service during local development.
     import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/booking_db}
+    username: ${DB_USERNAME:booking_user}
+    password: ${DB_PASSWORD:}
 
 server:
   port: 8083
@@ -12,3 +16,13 @@ eureka:
   client:
     service-url:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+auth:
+  # Public keys that verify access tokens. They are fetched when the first token arrives.
+  jwks-uri: ${AUTH_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+
+booking:
+  # BR-02: how long tickets stay held.
+  hold-duration: 10m
+  # Temporary synchronization of event data, until events arrive through Kafka.
+  event-service-url: ${EVENT_SERVICE_URL:http://localhost:8082}
