@@ -54,13 +54,23 @@ for path in /api/v1/auth/smoke /api/v1/events/smoke /api/v1/bookings/smoke /api/
   retry 90 forwarded "$path" || fail "$path is not forwarded to a service"
 done
 
-echo "5. One database per service"
+echo "5. Account registration"
+register() {
+  curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' \
+    -d "{\"name\":\"Smoke Test\",\"email\":\"$1\",\"password\":\"smoke-test-password\"}" \
+    "$WEB_URL/api/v1/auth/register"
+}
+email="smoke-$(date +%s)@demo.test"
+[ "$(register "$email")" = "201" ] || fail "registration"
+[ "$(register "$email")" = "409" ] || fail "a duplicate email must be refused"
+
+echo "6. One database per service"
 for name in auth event booking payment; do
   owner=$(database postgres "select pg_get_userbyid(datdba) from pg_database where datname = '${name}_db'")
   [ "$owner" = "${name}_user" ] || fail "database ${name}_db"
 done
 
-echo "6. Data survives the replacement of the database container"
+echo "7. Data survives the replacement of the database container"
 database auth_db "create table smoke_persistence (id int); insert into smoke_persistence values (42)" > /dev/null
 docker compose rm -sf postgres > /dev/null
 docker compose up -d --wait postgres > /dev/null

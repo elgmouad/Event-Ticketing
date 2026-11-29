@@ -76,6 +76,9 @@ services:
       CONFIG_SERVER_URL: http://config-service:8888
       EUREKA_URL: http://discovery-service:8761/eureka/
       EUREKA_INSTANCE_HOSTNAME: auth-service
+      DB_URL: jdbc:postgresql://postgres:5432/auth_db
+      DB_USERNAME: auth_user
+      DB_PASSWORD: ${AUTH_DB_PASSWORD:?set AUTH_DB_PASSWORD in .env}
     networks: [backend, data]
     depends_on:
       config-service:
