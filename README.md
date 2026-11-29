@@ -1145,6 +1145,12 @@ docker compose -f compose.yaml -f compose.dev.yaml up -d --build --wait
 
 The volume `postgres-data` keeps the database data when containers are replaced. At first start, the script in `docker/postgres/init/` creates one database and one account for each business service. Changing a password in `.env` later does not change an account in an existing volume.
 
+#### Booking data
+
+`booking-service` keeps its own copy of the event data that booking needs. Until events arrive through Kafka, it reads them from the public API of `event-service`, with a time limit of two seconds. If `event-service` is down, events that `booking-service` already knows can still be booked. For that period the copy can be out of date.
+
+The stock is reserved with a conditional update, in the same transaction as the booking event, the current state, the idempotency key and the outbox message. The outbox messages are stored now and will be published when Kafka is added.
+
 #### Accounts
 
 `auth-service` creates the first administrator from `ADMIN_EMAIL` and `ADMIN_PASSWORD` when it starts, if no account uses that address. An existing account is never changed. No password is stored in Git.
