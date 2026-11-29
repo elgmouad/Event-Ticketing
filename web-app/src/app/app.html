@@ -6,6 +6,9 @@
   <a class="brand" routerLink="/">Event Ticketing</a>
   <nav class="nav" aria-label="Account">
     @if (session.account(); as account) {
+      @if (session.hasRole('ORGANIZER')) {
+        <a routerLink="/organizer/events">My events</a>
+      }
       <a routerLink="/account">{{ account.name }}</a>
       <button type="button" class="nav-button" (click)="signOut()">Sign out</button>
     } @else {

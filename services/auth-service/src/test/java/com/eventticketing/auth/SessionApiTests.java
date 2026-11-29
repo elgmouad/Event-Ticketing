@@ -30,7 +30,9 @@ import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
         "spring.cloud.config.enabled=false",
         "eureka.client.enabled=false",
         "auth.bootstrap.admin-email=Admin@demo.test",
-        "auth.bootstrap.admin-password=test-only-admin-password"
+        "auth.bootstrap.admin-password=test-only-admin-password",
+        "auth.bootstrap.organizer-email=organizer@demo.test",
+        "auth.bootstrap.organizer-password=test-only-organizer-password"
 })
 @Import(PostgresTestConfiguration.class)
 class SessionApiTests {
@@ -121,6 +123,13 @@ class SessionApiTests {
         assertThat(get("/api/v1/admin/unknown", customer).statusCode()).isEqualTo(403);
         // Allowed through security; no such endpoint exists.
         assertThat(get("/api/v1/admin/unknown", administrator).statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void theDemonstrationOrganizerIsCreatedFromTheSettings() throws Exception {
+        String token = accessToken(login("organizer@demo.test", "test-only-organizer-password"));
+
+        assertThat(get("/api/v1/auth/me", token).body()).contains("CUSTOMER", "ORGANIZER").doesNotContain("ADMIN");
     }
 
     @Test

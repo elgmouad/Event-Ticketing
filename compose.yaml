@@ -84,6 +84,8 @@ services:
       AUTH_SECURE_COOKIE: ${AUTH_SECURE_COOKIE:-true}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      DEMO_ORGANIZER_EMAIL: ${DEMO_ORGANIZER_EMAIL:-}
+      DEMO_ORGANIZER_PASSWORD: ${DEMO_ORGANIZER_PASSWORD:-}
     networks: [backend, data]
     depends_on:
       config-service:
@@ -100,6 +102,10 @@ services:
       CONFIG_SERVER_URL: http://config-service:8888
       EUREKA_URL: http://discovery-service:8761/eureka/
       EUREKA_INSTANCE_HOSTNAME: event-service
+      DB_URL: jdbc:postgresql://postgres:5432/event_db
+      DB_USERNAME: event_user
+      DB_PASSWORD: ${EVENT_DB_PASSWORD:?set EVENT_DB_PASSWORD in .env}
+      AUTH_JWKS_URI: http://auth-service:8081/.well-known/jwks.json
     networks: [backend, data]
     depends_on:
       config-service:

@@ -52,7 +52,9 @@ retry 180 registered || fail "expected these services to be UP: $EXPECTED"
 echo "4. Routing through web application and gateway"
 # auth-service asks for a token before it looks for the endpoint.
 retry 90 forwarded /api/v1/auth/smoke 401 || fail "/api/v1/auth/smoke is not forwarded to a service"
-for path in /api/v1/events/smoke /api/v1/bookings/smoke /api/v1/organizer/events/1/sales; do
+# An unknown event is answered by event-service with 404.
+retry 90 forwarded /api/v1/events/00000000-0000-0000-0000-000000000000 404 || fail "events are not forwarded"
+for path in /api/v1/bookings/smoke /api/v1/organizer/events/1/sales; do
   retry 90 forwarded "$path" 404 || fail "$path is not forwarded to a service"
 done
 
