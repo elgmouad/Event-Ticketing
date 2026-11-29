@@ -1107,6 +1107,8 @@ The configuration files served by `config-service` are in a separate repository,
 | All services | `services/` | `sh discovery-service/mvnw -B verify` |
 | Web application | `web-app/` | `npm ci`, then `npm run lint`, `npm test -- --watch=false` and `npm run build` |
 
+The integration tests start PostgreSQL in a container ([Testcontainers](https://testcontainers.com/)), so Docker must be running.
+
 ### 14.6 Local Environment
 
 The whole application runs with Docker Compose.
