@@ -9,6 +9,9 @@
       @if (session.hasRole('ORGANIZER')) {
         <a routerLink="/organizer/events">My events</a>
       }
+      @if (session.hasRole('ADMIN')) {
+        <a routerLink="/admin/organizer-requests">Organizer requests</a>
+      }
       <a routerLink="/account">{{ account.name }}</a>
       <button type="button" class="nav-button" (click)="signOut()">Sign out</button>
     } @else {

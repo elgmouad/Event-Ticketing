@@ -1157,6 +1157,8 @@ The stock is reserved with a conditional update, in the same transaction as the 
 
 `auth-service` creates the first administrator from `ADMIN_EMAIL` and `ADMIN_PASSWORD` when it starts, if no account uses that address. An existing account is never changed. No password is stored in Git.
 
+A customer can ask for the organizer role on the account page. The administrator reviews requests on the page "Organizer requests". The new role is part of the next access token, so signing in again shows it at once.
+
 Access tokens are signed with an RSA key. Without `AUTH_JWT_PRIVATE_KEY`, a temporary key is generated at each start: this is enough for development, but a deployment needs a fixed key. The public key is available to the services at `http://auth-service:8081/.well-known/jwks.json` and is not routed by the gateway.
 
 Rate limiting of sign in and registration (response `429`) is not implemented yet.

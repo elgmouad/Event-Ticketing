@@ -54,6 +54,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/organizer/event-form').then((m) => m.EventForm),
   },
   {
+    path: 'admin/organizer-requests',
+    title: 'Organizer requests | Event Ticketing',
+    canActivate: [roleGuard('ADMIN')],
+    loadComponent: () =>
+      import('./features/admin/organizer-requests').then((m) => m.OrganizerRequests),
+  },
+  {
     path: '**',
     title: 'Page not found | Event Ticketing',
     loadComponent: () => import('./features/not-found/not-found').then((m) => m.NotFound),
