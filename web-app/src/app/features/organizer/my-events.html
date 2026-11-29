@@ -1,0 +1,37 @@
+<h1>My events</h1>
+<p><a routerLink="/organizer/events/new">Create an event</a></p>
+
+@if (errorMessage()) {
+  <p class="alert" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (events(); as list) {
+  <ul class="cards">
+    @for (event of list; track event.id) {
+      <li class="card">
+        <h2>{{ event.title }}</h2>
+        <p>
+          {{ event.startsAt | date: 'medium' }} · <span class="badge">{{ event.status }}</span>
+        </p>
+        <p class="actions">
+          <a [routerLink]="['/events', event.id]">View</a>
+          @if (event.status !== 'CANCELLED') {
+            <a [routerLink]="['/organizer/events', event.id, 'edit']">Edit</a>
+          }
+          @if (event.status === 'DRAFT') {
+            <button
+              type="button"
+              class="button"
+              [disabled]="publishing() === event.id"
+              (click)="publish(event)"
+            >
+              Publish
+            </button>
+          }
+        </p>
+      </li>
+    } @empty {
+      <li>You have no event yet.</li>
+    }
+  </ul>
+}

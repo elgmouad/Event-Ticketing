@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { signedInGuard } from './core/auth/auth.guards';
+import { roleGuard, signedInGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
   {
@@ -23,6 +23,24 @@ export const routes: Routes = [
     title: 'My account | Event Ticketing',
     canActivate: [signedInGuard],
     loadComponent: () => import('./features/account/account').then((m) => m.AccountPage),
+  },
+  {
+    path: 'organizer/events',
+    title: 'My events | Event Ticketing',
+    canActivate: [roleGuard('ORGANIZER')],
+    loadComponent: () => import('./features/organizer/my-events').then((m) => m.MyEvents),
+  },
+  {
+    path: 'organizer/events/new',
+    title: 'Create an event | Event Ticketing',
+    canActivate: [roleGuard('ORGANIZER')],
+    loadComponent: () => import('./features/organizer/event-form').then((m) => m.EventForm),
+  },
+  {
+    path: 'organizer/events/:id/edit',
+    title: 'Edit event | Event Ticketing',
+    canActivate: [roleGuard('ORGANIZER')],
+    loadComponent: () => import('./features/organizer/event-form').then((m) => m.EventForm),
   },
   {
     path: '**',
