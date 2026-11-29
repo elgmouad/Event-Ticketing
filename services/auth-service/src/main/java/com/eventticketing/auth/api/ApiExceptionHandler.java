@@ -1,6 +1,8 @@
 package com.eventticketing.auth.api;
 
 import com.eventticketing.auth.service.EmailAlreadyRegisteredException;
+import com.eventticketing.auth.service.InvalidCredentialsException;
+import com.eventticketing.auth.service.InvalidRefreshTokenException;
 import java.net.URI;
 import java.util.List;
 import org.springframework.http.HttpHeaders;
@@ -22,10 +24,22 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(EmailAlreadyRegisteredException.class)
     ProblemDetail emailAlreadyRegistered(EmailAlreadyRegisteredException exception) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
-        problem.setType(URI.create(TYPE_PREFIX + "email-already-registered"));
-        problem.setTitle("Email already registered");
-        return problem;
+        return problem(HttpStatus.CONFLICT, "email-already-registered", "Email already registered", exception);
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    ProblemDetail invalidCredentials(InvalidCredentialsException exception) {
+        return problem(HttpStatus.UNAUTHORIZED, "invalid-credentials", "Sign in failed", exception);
+    }
+
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    ProblemDetail invalidRefreshToken(InvalidRefreshTokenException exception) {
+        return problem(HttpStatus.UNAUTHORIZED, "session-ended", "Session ended", exception);
+    }
+
+    @ExceptionHandler(CsrfRejectedException.class)
+    ProblemDetail csrfRejected(CsrfRejectedException exception) {
+        return problem(HttpStatus.FORBIDDEN, "csrf-rejected", "Request rejected", exception);
     }
 
     @Override
@@ -40,6 +54,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 .toList();
         problem.setProperty("errors", errors);
         return handleExceptionInternal(exception, problem, headers, status, request);
+    }
+
+    private static ProblemDetail problem(HttpStatus status, String type, String title, RuntimeException cause) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, cause.getMessage());
+        problem.setType(URI.create(TYPE_PREFIX + type));
+        problem.setTitle(title);
+        return problem;
     }
 
     record FieldViolation(String field, String message) {
