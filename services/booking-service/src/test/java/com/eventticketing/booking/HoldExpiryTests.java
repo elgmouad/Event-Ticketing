@@ -1,12 +1,15 @@
 package com.eventticketing.booking;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.eventticketing.booking.model.Booking;
 import com.eventticketing.booking.model.BookingEvent;
 import com.eventticketing.booking.model.BookingStatus;
 import com.eventticketing.booking.repository.BookingEventStore;
 import com.eventticketing.booking.repository.BookingViewRepository;
+import com.eventticketing.booking.service.BookingCommandService;
+import com.eventticketing.booking.service.BookingProblem;
 import com.eventticketing.booking.service.BookingTransitions;
 import com.eventticketing.booking.service.EventDirectory.EventData;
 import com.eventticketing.booking.service.HoldExpiryService;
@@ -92,6 +95,9 @@ class HoldExpiryTests {
     private InventoryService inventory;
 
     @Autowired
+    private BookingCommandService commands;
+
+    @Autowired
     private BookingTransitions transitions;
 
     @Autowired
@@ -156,7 +162,7 @@ class HoldExpiryTests {
         expire(booking);
 
         // A second writer that still has the old state is refused.
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> expire(booking))
+        assertThatThrownBy(() -> expire(booking))
                 .isInstanceOf(DuplicateKeyException.class);
 
         assertThat(available(event)).isEqualTo(10);
@@ -174,6 +180,22 @@ class HoldExpiryTests {
         assertThat(second.status()).isEqualTo(BookingStatus.HELD);
         assertThat(status(first)).isEqualTo(BookingStatus.EXPIRED);
         assertThat(available(event)).isZero();
+    }
+
+    @Test
+    void anOverdueHoldCanNoLongerBeConfirmedOrCancelled() {
+        EventData event = directory.publish(4, "0.00");
+        UUID customer = UUID.randomUUID();
+        Booking booking = hold(customer, event, 4);
+        clock.advance(Duration.ofMinutes(10));
+
+        assertThatThrownBy(() -> commands.checkout(customer, booking.id(), UUID.randomUUID().toString()))
+                .isInstanceOf(BookingProblem.class);
+        assertThatThrownBy(() -> commands.cancel(customer, booking.id()))
+                .isInstanceOf(BookingProblem.class);
+
+        assertThat(status(booking)).isEqualTo(BookingStatus.EXPIRED);
+        assertThat(available(event)).isEqualTo(4);
     }
 
     private Booking hold(UUID customerId, EventData event, int quantity) {

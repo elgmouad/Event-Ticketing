@@ -31,7 +31,10 @@ public record Booking(UUID id, UUID customerId, UUID eventId, UUID categoryId, S
 
     public Booking apply(BookingEvent event) {
         return switch (event) {
-            case BookingEvent.HoldExpired ignored -> move(BookingStatus.HELD, BookingStatus.EXPIRED);
+            case BookingEvent.BookingConfirmed ignored -> move(BookingStatus.CONFIRMED, BookingStatus.HELD);
+            case BookingEvent.BookingCancelled ignored ->
+                    move(BookingStatus.CANCELLED, BookingStatus.HELD, BookingStatus.CONFIRMED);
+            case BookingEvent.HoldExpired ignored -> move(BookingStatus.EXPIRED, BookingStatus.HELD);
             case BookingEvent.TicketsHeld ignored ->
                     throw new IllegalStateException("TicketsHeld can only start a history.");
         };
@@ -41,8 +44,17 @@ public record Booking(UUID id, UUID customerId, UUID eventId, UUID categoryId, S
         return status == BookingStatus.HELD && !expiresAt.isAfter(now);
     }
 
-    private Booking move(BookingStatus from, BookingStatus to) {
-        if (status != from) {
+    /** BR-08: a hold and a confirmed booking can be cancelled. */
+    public boolean isCancellable() {
+        return status == BookingStatus.HELD || status == BookingStatus.CONFIRMED;
+    }
+
+    public boolean isFree() {
+        return totalAmount().signum() == 0;
+    }
+
+    private Booking move(BookingStatus to, BookingStatus... allowed) {
+        if (!List.of(allowed).contains(status)) {
             throw new IllegalStateException("A booking in state " + status + " cannot become " + to + ".");
         }
         return new Booking(id, customerId, eventId, categoryId, eventTitle, categoryName, quantity, unitPrice,

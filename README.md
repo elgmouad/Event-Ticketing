@@ -1151,6 +1151,8 @@ The volume `postgres-data` keeps the database data when containers are replaced.
 
 A scheduled job in `booking-service` searches every 30 seconds for holds older than ten minutes. Each one expires in its own transaction. The version of a booking is unique in the event store: when two changes start from the same state, only one is saved, so tickets are never released twice.
 
+Customers confirm free bookings, cancel bookings and read their history on the page "My bookings". Until payment is added, the checkout of a paid booking answers `409` with the problem type `payment-not-available`.
+
 The stock is reserved with a conditional update, in the same transaction as the booking event, the current state, the idempotency key and the outbox message. The outbox messages are stored now and will be published when Kafka is added.
 
 #### Accounts
