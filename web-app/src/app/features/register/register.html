@@ -4,7 +4,7 @@
   <p class="notice" role="status">
     The account for <strong>{{ account.email }}</strong> was created.
   </p>
-  <p><a routerLink="/">Back to the home page</a></p>
+  <p><a routerLink="/sign-in">Sign in</a></p>
 } @else {
   <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     @if (errorMessage()) {

@@ -21,3 +21,17 @@ eureka:
   client:
     service-url:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+auth:
+  jwt:
+    # PKCS#8 RSA private key in Base64. When empty, a key is generated at each start.
+    private-key: ${AUTH_JWT_PRIVATE_KEY:}
+    access-token-lifetime: 15m
+  refresh-token:
+    lifetime: 7d
+    # Browsers accept Secure cookies on http://localhost; other plain HTTP hosts need "false".
+    secure-cookie: ${AUTH_SECURE_COOKIE:true}
+  # The first administrator is created at start-up when both values are set.
+  bootstrap:
+    admin-email: ${ADMIN_EMAIL:}
+    admin-password: ${ADMIN_PASSWORD:}
