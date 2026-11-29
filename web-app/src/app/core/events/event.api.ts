@@ -35,9 +35,34 @@ export interface EventDraft {
   ticketCategories: (Omit<TicketCategory, 'id'> & { id: string | null })[];
 }
 
+export interface EventPage {
+  items: UniversityEvent[];
+  page: number;
+  size: number;
+  totalItems: number;
+  totalPages: number;
+}
+
+export interface EventSearch {
+  q: string;
+  type: EventType | '';
+  page: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class EventApi {
   private readonly http = inject(HttpClient);
+
+  search(search: EventSearch): Observable<EventPage> {
+    const params: Record<string, string | number> = { page: search.page, size: 10 };
+    if (search.q.trim()) {
+      params['q'] = search.q.trim();
+    }
+    if (search.type) {
+      params['type'] = search.type;
+    }
+    return this.http.get<EventPage>('/api/v1/events', { params });
+  }
 
   get(id: string): Observable<UniversityEvent> {
     return this.http.get<UniversityEvent>(`/api/v1/events/${encodeURIComponent(id)}`);
