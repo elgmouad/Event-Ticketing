@@ -26,5 +26,11 @@
     }
   }
 
+  @if (booking.status === 'EXPIRED') {
+    <p class="alert" role="status">
+      The booking was not completed in time. The tickets are free again.
+    </p>
+  }
+
   <p><a [routerLink]="['/events', booking.eventId]">Back to the event</a></p>
 }

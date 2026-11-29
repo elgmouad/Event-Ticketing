@@ -19,14 +19,14 @@ describe('BookingPage', () => {
     });
   });
 
-  async function pageFor(expiresInSeconds: number): Promise<HTMLElement> {
+  async function pageFor(expiresInSeconds: number, status = 'HELD'): Promise<HTMLElement> {
     const fixture = TestBed.createComponent(BookingPage);
     await fixture.whenStable();
     TestBed.inject(HttpTestingController)
       .expectOne('/api/v1/bookings/b1')
       .flush({
         id: 'b1',
-        status: 'HELD',
+        status,
         eventId: '7',
         eventTitle: 'Cloud Day',
         quantity: 2,
@@ -47,5 +47,12 @@ describe('BookingPage', () => {
 
     expect(page.querySelector('[role="timer"]')).toBeNull();
     expect(page.textContent).toContain('has ended');
+  });
+
+  it('explains an expired booking', async () => {
+    const page = await pageFor(-5, 'EXPIRED');
+
+    expect(page.textContent).toContain('not completed in time');
+    expect(page.querySelector('[role="timer"]')).toBeNull();
   });
 });
