@@ -1145,3 +1145,11 @@ docker compose -f compose.yaml -f compose.dev.yaml up -d --build --wait
 
 The volume `postgres-data` keeps the database data when containers are replaced. At first start, the script in `docker/postgres/init/` creates one database and one account for each business service. Changing a password in `.env` later does not change an account in an existing volume.
 
+#### Accounts
+
+`auth-service` creates the first administrator from `ADMIN_EMAIL` and `ADMIN_PASSWORD` when it starts, if no account uses that address. An existing account is never changed. No password is stored in Git.
+
+Access tokens are signed with an RSA key. Without `AUTH_JWT_PRIVATE_KEY`, a temporary key is generated at each start: this is enough for development, but a deployment needs a fixed key. The public key is available to the services at `http://auth-service:8081/.well-known/jwks.json` and is not routed by the gateway.
+
+Rate limiting of sign in and registration (response `429`) is not implemented yet.
+

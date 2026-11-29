@@ -32,7 +32,7 @@ print(" ".join(sorted(a["name"] for a in apps if any(i["status"] == "UP" for i i
 
 # A forwarded request to a missing endpoint returns 404. Without an available instance it returns 503.
 forwarded() {
-  [ "$(curl -s -o /dev/null -w '%{http_code}' "$WEB_URL$1")" = "404" ]
+  [ "$(curl -s -o /dev/null -w '%{http_code}' "$WEB_URL$1")" = "$2" ]
 }
 
 database() {
@@ -50,11 +50,13 @@ echo "3. Registration in the service registry"
 retry 180 registered || fail "expected these services to be UP: $EXPECTED"
 
 echo "4. Routing through web application and gateway"
-for path in /api/v1/auth/smoke /api/v1/events/smoke /api/v1/bookings/smoke /api/v1/organizer/events/1/sales; do
-  retry 90 forwarded "$path" || fail "$path is not forwarded to a service"
+# auth-service asks for a token before it looks for the endpoint.
+retry 90 forwarded /api/v1/auth/smoke 401 || fail "/api/v1/auth/smoke is not forwarded to a service"
+for path in /api/v1/events/smoke /api/v1/bookings/smoke /api/v1/organizer/events/1/sales; do
+  retry 90 forwarded "$path" 404 || fail "$path is not forwarded to a service"
 done
 
-echo "5. Account registration"
+echo "5. Registration and sign in"
 register() {
   curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' \
     -d "{\"name\":\"Smoke Test\",\"email\":\"$1\",\"password\":\"smoke-test-password\"}" \
@@ -63,6 +65,10 @@ register() {
 email="smoke-$(date +%s)@demo.test"
 [ "$(register "$email")" = "201" ] || fail "registration"
 [ "$(register "$email")" = "409" ] || fail "a duplicate email must be refused"
+token=$(curl -fsS -H 'Content-Type: application/json' \
+  -d "{\"email\":\"$email\",\"password\":\"smoke-test-password\"}" "$WEB_URL/api/v1/auth/login" |
+  python3 -c 'import json, sys; print(json.load(sys.stdin)["accessToken"])') || fail "sign in"
+curl -fsS -H "Authorization: Bearer $token" "$WEB_URL/api/v1/auth/me" | grep -q "$email" || fail "own account"
 
 echo "6. One database per service"
 for name in auth event booking payment; do
