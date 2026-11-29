@@ -24,6 +24,12 @@ public sealed interface BookingEvent {
             Instant occurredAt) implements BookingEvent {
     }
 
+    record BookingConfirmed(UUID bookingId, Instant occurredAt) implements BookingEvent {
+    }
+
+    record BookingCancelled(UUID bookingId, Instant occurredAt) implements BookingEvent {
+    }
+
     /** The booking was not completed in time. Its tickets are free again. */
     record HoldExpired(UUID bookingId, Instant occurredAt) implements BookingEvent {
     }

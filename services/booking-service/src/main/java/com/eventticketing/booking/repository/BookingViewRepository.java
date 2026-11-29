@@ -93,6 +93,17 @@ public class BookingViewRepository {
                 .optional();
     }
 
+    public List<Booking> latestOf(UUID customerId, int limit) {
+        return database.sql("""
+                        select * from booking_view where customer_id = :customerId
+                        order by created_at desc, booking_id limit :limit
+                        """)
+                .param("customerId", customerId)
+                .param("limit", limit)
+                .query((row, number) -> map(row))
+                .list();
+    }
+
     /** The owner is part of the query, so the booking of another customer is simply not found. */
     public Optional<Booking> findOwned(UUID bookingId, UUID customerId) {
         return database.sql("select * from booking_view where booking_id = :id and customer_id = :customerId")
