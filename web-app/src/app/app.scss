@@ -18,6 +18,11 @@
 }
 
 .header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   padding: 1rem 1.5rem;
   background: var(--color-header);
 }
@@ -27,6 +32,16 @@
   font-size: 1.25rem;
   font-weight: 600;
   text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+
+  a {
+    color: #fff;
+  }
 }
 
 .content {
