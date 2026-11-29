@@ -1149,6 +1149,8 @@ The volume `postgres-data` keeps the database data when containers are replaced.
 
 `booking-service` keeps its own copy of the event data that booking needs. Until events arrive through Kafka, it reads them from the public API of `event-service`, with a time limit of two seconds. If `event-service` is down, events that `booking-service` already knows can still be booked. For that period the copy can be out of date.
 
+A scheduled job in `booking-service` searches every 30 seconds for holds older than ten minutes. Each one expires in its own transaction. The version of a booking is unique in the event store: when two changes start from the same state, only one is saved, so tickets are never released twice.
+
 The stock is reserved with a conditional update, in the same transaction as the booking event, the current state, the idempotency key and the outbox message. The outbox messages are stored now and will be published when Kafka is added.
 
 #### Accounts
