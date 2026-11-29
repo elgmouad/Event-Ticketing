@@ -740,22 +740,22 @@ The expiry job is safe to run again. Expiry and confirmation of the same booking
 
 ### 12.1 Decision Records
 
-Each record states the decision, the alternative and the trade-off. **Proposed** means open to discussion before implementation.
+Each record states the decision, the alternative and the trade-off. **Accepted** means approved by the developer. **Proposed** means open to discussion before the related part is implemented.
 
 | ID | Status | Decision | Alternative | Rationale | Trade-off |
 |---|---|---|---|---|---|
-| ADR-001 | Proposed | Microservices by business capability | Modular monolith | Meets learning goals and allows independent deployment | More operational complexity; a monolith would be simpler for one developer |
-| ADR-002 | Proposed | Java with Spring Boot REST APIs; Angular | Other stacks | Chosen by the developer | JVM memory usage on a small VM |
-| ADR-003 | Proposed | One repository for application, infrastructure and documentation; a separate repository for configuration | One repository per service | Single delivery URL and simpler CI | Pipelines need path filtering |
-| ADR-004 | Proposed | Own `auth-service` with Spring Security | Keycloak or another identity provider | Learning objective | Security-critical code; a mature identity provider is the safer production choice |
-| ADR-005 | Proposed | Eureka for service discovery | Docker DNS only | Practise the discovery pattern | Partly redundant with Compose DNS; extra memory |
-| ADR-006 | Proposed | Spring Cloud Config with a Git repository | Environment variables only | Versioned centralized configuration | Extra startup dependency |
+| ADR-001 | Accepted | Microservices by business capability | Modular monolith | Meets learning goals and allows independent deployment | More operational complexity; a monolith would be simpler for one developer |
+| ADR-002 | Accepted | Java 25 with Spring Boot REST APIs; Angular | Other stacks | Chosen by the developer | JVM memory usage on a small VM |
+| ADR-003 | Accepted | One repository for application, infrastructure and documentation; a separate repository for configuration | One repository per service | Single delivery URL and simpler CI | Pipelines need path filtering |
+| ADR-004 | Accepted | Own `auth-service` with Spring Security | Keycloak or another identity provider | Learning objective | Security-critical code; a mature identity provider is the safer production choice |
+| ADR-005 | Accepted | Eureka for service discovery | Docker DNS only | Practise the discovery pattern | Partly redundant with Compose DNS; extra memory |
+| ADR-006 | Accepted | Spring Cloud Config with a Git repository | Environment variables only | Versioned centralized configuration | Extra startup dependency |
 | ADR-007 | Proposed | Apache Kafka | RabbitMQ | Retained, replayable event log and publish-subscribe | Higher resource usage and learning effort |
 | ADR-008 | Proposed | Orchestrated saga in `booking-service` | Choreography | The workflow is visible in one place | The orchestrator holds more logic |
 | ADR-009 | Proposed | Transactional outbox and idempotent consumers | Direct publication | Avoids lost updates between database and broker | More tables and a relay process |
 | ADR-010 | Proposed | CQRS and event sourcing for bookings only | Apply everywhere, or not at all | Booking history has business value | Eventual consistency and event versioning |
-| ADR-011 | Proposed | PostgreSQL, one logical database per service | Managed or separate servers | Fits the budget | Shared failure and resource domain |
-| ADR-012 | Proposed | Docker Compose on one Azure VM, provisioned with Terraform | AKS or another orchestrator | Affordable and understandable | No automatic elasticity or high availability |
+| ADR-011 | Accepted | PostgreSQL, one logical database per service | Managed or separate servers | Fits the budget | Shared failure and resource domain |
+| ADR-012 | Accepted | Docker Compose on one Azure VM, provisioned with Terraform | AKS or another orchestrator | Affordable and understandable | No automatic elasticity or high availability |
 | ADR-013 | Proposed | Prometheus and Grafana; JSON logs | Managed monitoring | Open source and portable | Self-operated, uses VM resources |
 | ADR-014 | Proposed | OpenTelemetry Collector as sidecar | Direct export | Demonstrates the sidecar pattern | One more container for one service |
 
@@ -972,22 +972,48 @@ Each service exposes private health endpoints (`/actuator/health`, aliased to `/
 
 ### 14.2 Branching Strategy
 
-One branch per milestone, integrated into `main` when the milestone is complete.
+Each milestone has an integration branch. From Milestone 2, each user story is developed on its own short-lived branch and reaches the milestone branch through a Pull Request.
 
 ```text
-main ──●───────────────────────●───────────────────────●──▶
-        \                     / \                     /
-         milestone/m1 ──●──●─●   milestone/m2 ──●──●─●
+main
+ └── milestone/m2-core-application
+      ├── feature/6-service-foundation   --> Pull Request to the milestone branch
+      ├── build/13-containerization      --> Pull Request to the milestone branch
+      └── ci/14-continuous-integration   --> Pull Request to the milestone branch
+
+End of milestone: milestone branch --> Pull Request to main
 ```
 
-1. Create `milestone/m1-definition` from `main`.
-2. Commit the work of the milestone on it. Larger tasks may use `feature/<issue>-<description>` branches that merge into the milestone branch through a Pull Request.
-3. Open a Pull Request to `main`.
-4. Merge with a **merge commit** (no squash), so that individual commits remain visible.
-5. Tag `main`.
-6. Create the next milestone branch from the **updated `main`**. It contains all previous milestones.
+Story branches are named `<type>/<issue>-<description>`, with a type such as `feature`, `build`, `ci`, `docs` or `fix`.
 
-Milestone branches are kept as history. `main` always shows the latest accepted state, which is what reviewers see first and what continuous integration and deployment target. Fixes for a delivered milestone go through a new branch merged into `main`.
+#### Story Branches
+
+1. Create the branch from the **updated** milestone branch.
+2. Make one commit per logical change.
+3. Open a Pull Request whose **base is the milestone branch**, and reference the story with `Refs #<issue>`.
+4. Review the changed files and verify the acceptance criteria.
+5. Merge with a **merge commit** (no squash).
+6. Delete the story branch.
+
+#### Milestone Branches
+
+1. Create the milestone branch from the **updated `main`**, so that it contains all previous milestones.
+2. Integrate the story branches into it.
+3. At the end of the milestone, open a Pull Request to `main` and merge it with a **merge commit**.
+4. Tag `main` with an annotated tag.
+
+Milestone branches are kept as history. `main` always shows the latest accepted milestone. Fixes for a delivered milestone go through a new branch merged into `main`.
+
+#### Continuous Integration
+
+The workflow is introduced by US-14. Stories merged before it are verified manually, and the workflow then checks their code.
+
+| Event | Branches | Checks | Image publication |
+|---|---|---|---|
+| Pull Request | Base `main` or `milestone/**` | Yes | No |
+| Push, including merges | `main` and `milestone/**` | Yes | Yes, only if all checks pass |
+
+The checks cover code and Dockerfile linting, Compose file validation, unit and integration tests, application builds and image builds. Published images are tagged with the commit hash.
 
 ### 14.3 Commit Convention
 
@@ -1021,9 +1047,9 @@ User stories are GitHub Issues labelled `user-story`, assigned to a milestone an
 | Backlog | Planned, not ready to start |
 | Ready To Do | Clear, with acceptance criteria and no blocking dependency |
 | In Progress | Being worked on |
-| Review | Waiting for verification |
+| Review | Pull Request open, waiting for verification |
 | KO | Rejected during review or testing, to be fixed |
-| Done | Verified and merged |
+| Done | Verified and merged into the milestone branch |
 
 ```text
 Backlog --> Ready To Do --> In Progress --> Review --> Done
@@ -1032,7 +1058,7 @@ Backlog --> Ready To Do --> In Progress --> Review --> Done
                                 +----- KO <----+
 ```
 
-Statuses are updated manually, except for the move to **Done**: the built-in project workflows set it when an issue is closed or a Pull Request on the board is merged. An issue is therefore closed only when its story is done. A closing keyword such as `Closes #1` closes the issue when the Pull Request is merged into `main`.
+Statuses are updated manually. A story Pull Request targets a milestone branch, where closing keywords are ignored, so its issue is **closed manually** after the merge, once all acceptance criteria are verified. The built-in project workflow then moves the closed issue to **Done**. Milestone 1 stories were delivered directly through the milestone Pull Request to `main`.
 
 #### Priorities
 
@@ -1040,7 +1066,7 @@ The `Priority` field of the project uses MoSCoW values: `Must have`, `Should hav
 
 #### Definition of Done
 
-A story is **done** when its acceptance criteria are verified, its tasks are checked, relevant tests pass (once code exists), documentation is updated and its Pull Request is merged.
+A story is **done** when its acceptance criteria are verified, its tasks are checked, relevant tests pass, documentation is updated and its Pull Request is merged into the milestone branch.
 
 Planning documents: [backlog](docs/backlog/README.md), [user stories](docs/backlog/user-stories.md), [user story template](.github/ISSUE_TEMPLATE/user_story.md) and [Pull Request template](.github/PULL_REQUEST_TEMPLATE.md).
 
@@ -1050,14 +1076,23 @@ Planning documents: [backlog](docs/backlog/README.md), [user stories](docs/backl
 .
 ├── README.md
 ├── .github/         Issue and Pull Request templates
+├── services/        Spring Boot services and the Maven aggregator (pom.xml)
+├── web-app/         Angular application
 ├── scripts/         Repository automation (GitHub milestones and issues)
 ├── docs/
 │   ├── diagram/     Diagram sources (.bpmn, .mmd, src/*.py)
 │   ├── img/         SVG exports
 │   └── backlog/     Backlog and user stories
-└── (added in later milestones)
-    ├── services/    Spring Boot services
-    ├── web-app/     Angular application
+└── (added later)
     ├── infra/       Terraform
     └── .github/workflows/   CI/CD pipelines
 ```
+
+The configuration files served by `config-service` are in a separate repository, [Event-Ticketing-Config](https://github.com/elgmouad/Event-Ticketing-Config).
+
+#### Build and Test
+
+| Part | Folder | Command (Git Bash) |
+|---|---|---|
+| All services | `services/` | `sh discovery-service/mvnw -B verify` |
+| Web application | `web-app/` | `npm ci`, then `npm run lint`, `npm test -- --watch=false` and `npm run build` |

@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: discovery-service
+
+server:
+  port: 8761
+
+eureka:
+  client:
+    # This application is the registry: it does not register with itself.
+    register-with-eureka: false
+    fetch-registry: false

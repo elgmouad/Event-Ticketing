@@ -1,0 +1,13 @@
+<a class="skip-link" href="#main-content" (click)="main.focus(); $event.preventDefault()">
+  Skip to content
+</a>
+
+<header class="header">
+  <a class="brand" routerLink="/">Event Ticketing</a>
+</header>
+
+<main #main id="main-content" class="content" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="footer">University event ticketing platform</footer>
