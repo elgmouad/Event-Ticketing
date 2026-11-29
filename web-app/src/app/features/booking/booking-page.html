@@ -1,0 +1,30 @@
+<h1>Booking</h1>
+
+@if (errorMessage()) {
+  <p class="alert" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (booking(); as booking) {
+  <h2>{{ booking.eventTitle }}</h2>
+  <p>
+    {{ booking.quantity }} × {{ booking.categoryName }} · {{ booking.totalAmount }}
+    {{ booking.currency }}
+  </p>
+  <p>
+    <span class="badge">{{ booking.status }}</span>
+  </p>
+
+  @if (booking.status === 'HELD') {
+    @if (secondsLeft() > 0) {
+      <p class="notice">
+        Your tickets are held until {{ booking.expiresAt | date: 'shortTime' }}. Time left:
+        <strong role="timer">{{ timeLeft() }}</strong>
+      </p>
+    } @else {
+      <p class="alert" role="status">The time to complete this booking has ended.</p>
+      <p><button type="button" class="link-button" (click)="load()">Check the status</button></p>
+    }
+  }
+
+  <p><a [routerLink]="['/events', booking.eventId]">Back to the event</a></p>
+}

@@ -2,26 +2,43 @@
   <p class="alert" role="alert">{{ errorMessage() }}</p>
 }
 
-@if (event(); as event) {
-  <h1>{{ event.title }}</h1>
+@if (details(); as details) {
+  <h1>{{ details.event.title }}</h1>
   <p>
-    {{ event.startsAt | date: 'full' }}, {{ event.startsAt | date: 'shortTime' }} ·
-    {{ event.venue }}
+    {{ details.event.startsAt | date: 'full' }}, {{ details.event.startsAt | date: 'shortTime' }} ·
+    {{ details.event.venue }}
   </p>
   <p>
-    <span class="badge">{{ event.type }}</span>
-    @if (event.status !== 'PUBLISHED') {
-      <span class="badge">{{ event.status }}</span>
+    <span class="badge">{{ details.event.type }}</span>
+    @if (details.event.status !== 'PUBLISHED') {
+      <span class="badge">{{ details.event.status }}</span>
     }
   </p>
-  <p class="description">{{ event.description }}</p>
+  <p class="description">{{ details.event.description }}</p>
 
   <h2>Tickets</h2>
+  @if (details.event.status === 'PUBLISHED' && details.availability.status === 'UNKNOWN') {
+    <p class="alert" role="status">
+      The number of remaining tickets is unknown at the moment. Reload the page to try again.
+    </p>
+  }
   <ul class="cards">
-    @for (category of event.ticketCategories; track category.id) {
+    @for (category of details.event.ticketCategories; track category.id) {
       <li class="card">
         <strong>{{ category.name }}</strong>:
         {{ category.price === '0.00' ? 'Free' : category.price + ' ' + category.currency }}
+        @if (available(category.id); as left) {
+          <span class="badge">{{ left }} left</span>
+          <app-hold-form
+            [eventId]="details.event.id"
+            [categoryId]="category.id"
+            [categoryName]="category.name"
+            [available]="left"
+            (stockChanged)="load()"
+          />
+        } @else if (available(category.id) === 0) {
+          <span class="badge">Sold out</span>
+        }
       </li>
     } @empty {
       <li>No ticket category yet.</li>

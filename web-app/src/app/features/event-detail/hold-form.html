@@ -1,0 +1,27 @@
+@if (session.signedIn()) {
+  @if (session.hasRole('CUSTOMER')) {
+    <p class="actions">
+      <label>
+        Tickets
+        <select
+          [attr.aria-label]="'Number of tickets for ' + categoryName()"
+          (change)="choose($any($event.target).value)"
+        >
+          @for (number of quantities(); track number) {
+            <option [value]="number" [selected]="number === quantity()">{{ number }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" class="button" [disabled]="sending()" (click)="hold()">
+        {{ sending() ? 'Holding…' : 'Hold for 10 minutes' }}
+      </button>
+    </p>
+  }
+} @else {
+  <p>
+    <a routerLink="/sign-in" [queryParams]="{ returnUrl: router.url }">Sign in to book</a>
+  </p>
+}
+@if (errorMessage()) {
+  <p class="alert" role="alert">{{ errorMessage() }}</p>
+}
