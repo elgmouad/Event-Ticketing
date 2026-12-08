@@ -1,0 +1,8 @@
+# Copy this file to backend.hcl and use it with:
+#   terraform init -backend-config=backend.hcl
+# It holds names only. No key and no password: access uses your Azure sign-in.
+resource_group_name  = "rg-eventticketing-tfstate"
+storage_account_name = "REPLACE-WITH-YOUR-STORAGE-ACCOUNT"
+container_name       = "tfstate"
+key                  = "dev.terraform.tfstate"
+use_azuread_auth     = true

@@ -1,0 +1,22 @@
+#cloud-config
+# First start of the virtual machine: install Docker and mount the data disk.
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+runcmd:
+  - |
+    DEVICE=/dev/disk/azure/scsi1/lun0
+    for attempt in $(seq 1 30); do
+      [ -e "$DEVICE" ] && break
+      sleep 2
+    done
+    if ! blkid "$DEVICE" > /dev/null 2>&1; then
+      mkfs.ext4 -L appdata "$DEVICE"
+    fi
+    mkdir -p /srv/data
+    grep -q "LABEL=appdata" /etc/fstab || echo "LABEL=appdata /srv/data ext4 defaults,nofail 0 2" >> /etc/fstab
+    mount -a
+    mkdir -p /srv/data/postgres
+  - usermod -aG docker ${admin_username}
+  - systemctl enable --now docker

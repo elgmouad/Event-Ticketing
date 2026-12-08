@@ -1,0 +1,4 @@
+# Copy this file to terraform.tfvars and replace the values. Never commit terraform.tfvars.
+subscription_id      = "00000000-0000-0000-0000-000000000000"
+admin_ssh_public_key = "ssh-ed25519 AAAA... you@example"
+allowed_ssh_cidr     = "203.0.113.10/32"

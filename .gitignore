@@ -22,6 +22,7 @@ npm-debug.log*
 *.tfplan
 tfplan
 crash.log
+backend.hcl
 
 # Secrets and local environment
 .env
