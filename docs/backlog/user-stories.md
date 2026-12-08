@@ -309,6 +309,30 @@ As a **developer**, I want **automated checks on every push and pull request to 
 
 ## M3 - Booking Events and Infrastructure as Code
 
+<a id="us-18"></a>
+
+### US-18: Provision the infrastructure with Terraform
+
+As an **operator**, I want **to create and destroy the Azure infrastructure from code**, so that **environments are reproducible and costs are controlled**.
+
+**Priority:** Must · **Use cases:** - · **Business rules:** - · **Depends on:** US-13, cloud quota check
+
+**Acceptance criteria**
+
+- [ ] Modules cover network, compute and persistence
+- [ ] Remote state with locking is configured
+- [ ] No state or tfvars file is committed
+- [ ] A drift experiment and a destroy run are documented with evidence
+
+**Technical tasks**
+
+- [ ] Check quota and budget
+- [ ] Write the Terraform modules
+- [ ] Configure the remote state
+- [ ] Run and document the drift experiment
+
+## M4 - Resilience, Delivery and Security
+
 <a id="us-15"></a>
 
 ### US-15: Pay for a booking
@@ -372,30 +396,6 @@ As an **organizer**, I want **to cancel my published event**, so that **customer
 - [ ] Publish EventPublished, EventUpdated and EventCancelled through the outbox
 - [ ] Replace the temporary synchronization with Kafka consumers
 - [ ] Write end-to-end tests
-
-<a id="us-18"></a>
-
-### US-18: Provision the infrastructure with Terraform
-
-As an **operator**, I want **to create and destroy the Azure infrastructure from code**, so that **environments are reproducible and costs are controlled**.
-
-**Priority:** Must · **Use cases:** - · **Business rules:** - · **Depends on:** US-13, cloud quota check
-
-**Acceptance criteria**
-
-- [ ] Modules cover network, compute and persistence
-- [ ] Remote state with locking is configured
-- [ ] No state or tfvars file is committed
-- [ ] A drift experiment and a destroy run are documented with evidence
-
-**Technical tasks**
-
-- [ ] Check quota and budget
-- [ ] Write the Terraform modules
-- [ ] Configure the remote state
-- [ ] Run and document the drift experiment
-
-## M4 - Resilience, Delivery and Security
 
 <a id="us-19"></a>
 

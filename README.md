@@ -1093,9 +1093,9 @@ Planning documents: [backlog](docs/backlog/README.md), [user stories](docs/backl
 │   ├── diagram/     Diagram sources (.bpmn, .mmd, src/*.py)
 │   ├── img/         SVG exports
 │   └── backlog/     Backlog and user stories
+├── infra/           Terraform (network, compute, persistence)
 └── (added later)
-    ├── infra/       Terraform
-    └── .github/workflows/   CI/CD pipelines
+    └── .github/workflows/   CD pipeline
 ```
 
 The configuration files served by `config-service` are in a separate repository, [Event-Ticketing-Config](https://github.com/elgmouad/Event-Ticketing-Config).
