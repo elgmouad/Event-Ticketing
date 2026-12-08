@@ -8,8 +8,8 @@
 |---|---|---|---|---|
 | M1 - Definition and Architecture | US-01 to US-03 | 3 | 0 | 0 |
 | M2 - Core Application, Containers and CI | US-04 to US-14 | 9 | 2 | 0 |
-| M3 - Booking Events and Infrastructure as Code | US-15 to US-18 | 3 | 1 | 0 |
-| M4 - Resilience, Delivery and Security | US-19 to US-21 | 2 | 1 | 0 |
+| M3 - Booking Events and Infrastructure as Code | US-18 | 1 | 0 | 0 |
+| M4 - Resilience, Delivery and Security | US-15 to US-17, US-19 to US-21 | 4 | 2 | 0 |
 | M5 - Advanced Patterns, Observability and Release | US-22 to US-25 | 3 | 0 | 1 |
 
 The distribution of application features across milestones is a **proposal**. The course defines the infrastructure and delivery goals of each milestone, not the order of the features.
@@ -32,9 +32,9 @@ The distribution of application features across milestones is a **proposal**. Th
 | US-12 | [Manage my bookings](user-stories.md#us-12) | M2 | Should | UC-06, UC-07 |
 | US-13 | [Run the application with containers](user-stories.md#us-13) | M2 | Must | - |
 | US-14 | [Verify every change with continuous integration](user-stories.md#us-14) | M2 | Must | - |
-| US-15 | [Pay for a booking](user-stories.md#us-15) | M3 | Must | UC-05 |
-| US-16 | [Refund a payment](user-stories.md#us-16) | M3 | Must | UC-07, UC-15 |
-| US-17 | [Cancel an event](user-stories.md#us-17) | M3 | Should | UC-11 |
+| US-15 | [Pay for a booking](user-stories.md#us-15) | M4 | Must | UC-05 |
+| US-16 | [Refund a payment](user-stories.md#us-16) | M4 | Must | UC-07, UC-15 |
+| US-17 | [Cancel an event](user-stories.md#us-17) | M4 | Should | UC-11 |
 | US-18 | [Provision the infrastructure with Terraform](user-stories.md#us-18) | M3 | Must | - |
 | US-19 | [Deploy automatically](user-stories.md#us-19) | M4 | Must | - |
 | US-20 | [Stay usable when a dependency fails](user-stories.md#us-20) | M4 | Should | UC-01, UC-05 |
