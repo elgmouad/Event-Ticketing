@@ -90,6 +90,25 @@ jobs:
       - name: Validate the Compose files
         run: docker compose --env-file .env.example -f compose.yaml -f compose.dev.yaml config --quiet
 
+  terraform:
+    name: Terraform validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.2
+      - name: Check the format
+        run: terraform fmt -check -recursive
+      - name: Initialize without the remote state
+        run: terraform init -backend=false -input=false
+      - name: Validate
+        run: terraform validate
+
   system:
     name: Build images and start the whole application
     needs: [java, web, containers]
