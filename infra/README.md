@@ -61,18 +61,33 @@ terraform destroy
 
 ## Reconciler experiment
 
-The experiment follows the four phases of the course. Evidence files are in `docs/evidence/hito3/`.
+The experiment follows the four phases of the course. The evidence files are in `docs/evidence/hito3/`. Subscription identifiers and the administrator public address are masked in the images.
 
-| Phase | Action | Evidence |
-|---|---|---|
-| 1. Desired state | `terraform apply` creates the infrastructure from code | _to be added_ |
-| 2. Drift | In the Azure portal, change a rule of the public security group by hand | _to be added_ |
-| 3. Observation | `terraform plan` lists the exact difference between code and cloud | _to be added_ |
-| 4. Reconciliation | `terraform apply` brings the resource back to the declared state | _to be added_ |
+### Phase 1. Desired state
+
+`terraform plan` lists 17 resources to create (`docs/evidence/hito3/03-plan-17-to-add.png`). `terraform apply` creates them: `Apply complete! Resources: 17 added` (`04-apply-complete-17-added.png`). The resource group exists in the portal (`05-portal-resource-group-created.png`). The virtual machine accepts an SSH connection, Docker is installed and the data disk is mounted on `/srv/data` (`06-vm-docker-data-disk.png`).
+
+### Phase 2. Drift
+
+In the Azure portal, the rule `allow-http` of `nsg-eventticketing-dev-public` is changed from Allow to Deny by hand. The code still says Allow, so the cloud and the code now disagree. Before: `07-drift-before-nsg-rules.png`. After: `08-drift-manual-change-in-portal.png`.
+
+### Phase 3. Observation
+
+`terraform plan` compares the code, the state and the real cloud. It reports `Plan: 0 to add, 1 to change, 0 to destroy.` The one change is the public security group, whose rule set is replaced by the declared one (`09-plan-detects-drift.png`). Nothing else is touched.
+
+### Phase 4. Reconciliation
+
+`terraform apply` corrects the resource: `Apply complete! Resources: 0 added, 1 changed, 0 destroyed.` (`10-apply-reconciles.png`). The rule `allow-http` is Allow again, as in the code.
+
+### What the experiment shows
+
+The code is the source of truth. A manual change is not lost silently: the next `terraform plan` reveals it and `terraform apply` removes it. The same loop is the idea of a Kubernetes-style reconciler, applied here to cloud resources.
 
 ## Teardown verification
 
-`terraform destroy` is run at the end of every session. The evidence is the command output and the empty resource group in the portal. _To be added._
+`terraform destroy` ends with `Destroy complete! Resources: 17 destroyed.` (`11-destroy-complete.png`). In the portal, `rg-eventticketing-dev` no longer exists. Only the state resource group remains, because it holds the Terraform state (`12-portal-after-destroy.png`).
+
+The choice of region is documented with `01-policy-allowed-regions.png`, and the remote state backend initialisation with `02-terraform-init-remote-backend.png`.
 
 ## Cost
 
