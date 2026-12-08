@@ -6,7 +6,7 @@ variable "subscription_id" {
 variable "location" {
   description = "Azure region. It must be in the European Union (GDPR)."
   type        = string
-  default     = "spaincentral"
+  default     = "belgiumcentral"
 }
 
 variable "project" {
@@ -22,9 +22,15 @@ variable "environment" {
 }
 
 variable "vm_size" {
-  description = "Size of the virtual machine. The Standard BS family has a quota of 4 vCPU."
+  description = "Size of the virtual machine: 2 vCPU and 8 GiB. The Basv2 family has a quota of 10 vCPU in Belgium Central."
   type        = string
-  default     = "Standard_B2ms"
+  default     = "Standard_B2as_v2"
+}
+
+variable "vm_zone" {
+  description = "Availability zone of the virtual machine, or null to let Azure choose."
+  type        = string
+  default     = null
 }
 
 variable "admin_username" {

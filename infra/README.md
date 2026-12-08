@@ -2,15 +2,19 @@
 
 Terraform creates the Azure infrastructure that will run the Docker Compose application: a network, one virtual machine (IaaS) and a data disk. Everything is declared in code and can be destroyed with one command, which keeps the cost under control.
 
+## Why Belgium Central
+
+The Azure for Students subscription has a policy that allows only five regions: `norwayeast`, `germanywestcentral`, `belgiumcentral`, `switzerlandnorth` and `polandcentral`. Only three are in the European Union, which the course requires for the GDPR. The checks with `az vm list-skus` and `az vm list-usage` showed that `belgiumcentral` is the only one of the three that offers small virtual machines to this subscription (830 sizes visible, against 106 in Poland and only large `D v7` sizes in Germany). Its quota is 6 vCPU in total and 10 for the `Basv2` family. The checks are kept in `docs/evidence/hito3/`.
+
 ## What is created
 
 | Layer | Resources | Module |
 |---|---|---|
 | Network | Virtual network, public and private subnets, one security group and one route table per subnet | `modules/network` |
-| Compute | Linux virtual machine (`Standard_B2ms`, Ubuntu 24.04), public IP, network interface. Docker is installed at first start | `modules/compute` |
+| Compute | Linux virtual machine (`Standard_B2as_v2`: 2 vCPU, 8 GiB; Ubuntu 24.04), public IP, network interface. Docker is installed at first start | `modules/compute` |
 | Persistence | Managed data disk, attached to the machine and mounted on `/srv/data` | `modules/persistence` |
 
-All resources are in one resource group, `rg-eventticketing-dev`, in the EU region `spaincentral`.
+All resources are in one resource group, `rg-eventticketing-dev`, in the EU region `belgiumcentral` (Brussels).
 
 **Least privilege.** The public security group allows ports 80 and 443 from the internet and port 22 only from your own address (`allowed_ssh_cidr`, and `0.0.0.0/0` is refused). Password sign-in is disabled on the machine: only an SSH key works. The private subnet accepts nothing from the internet.
 
@@ -26,8 +30,8 @@ All resources are in one resource group, `rg-eventticketing-dev`, in the EU regi
 2. Create the state storage (the name of the storage account must be unique in Azure, 3 to 24 lowercase letters and digits):
 
 ```
-az group create --name rg-eventticketing-tfstate --location spaincentral
-az storage account create --name <storage-account> --resource-group rg-eventticketing-tfstate --location spaincentral --sku Standard_LRS --min-tls-version TLS1_2 --allow-blob-public-access false --allow-shared-key-access false
+az group create --name rg-eventticketing-tfstate --location belgiumcentral
+az storage account create --name <storage-account> --resource-group rg-eventticketing-tfstate --location belgiumcentral --sku Standard_LRS --min-tls-version TLS1_2 --allow-blob-public-access false --allow-shared-key-access false
 az storage account blob-service-properties update --account-name <storage-account> --resource-group rg-eventticketing-tfstate --enable-versioning true
 az storage container create --name tfstate --account-name <storage-account> --auth-mode login
 ```

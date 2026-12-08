@@ -45,6 +45,7 @@ module "compute" {
   resource_group_name  = azurerm_resource_group.main.name
   subnet_id            = module.network.public_subnet_id
   vm_size              = var.vm_size
+  vm_zone              = var.vm_zone
   admin_username       = var.admin_username
   admin_ssh_public_key = var.admin_ssh_public_key
   data_disk_id         = module.persistence.data_disk_id

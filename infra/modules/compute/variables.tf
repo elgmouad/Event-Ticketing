@@ -23,6 +23,12 @@ variable "vm_size" {
   type        = string
 }
 
+variable "vm_zone" {
+  description = "Availability zone of the virtual machine, or null to let Azure choose."
+  type        = string
+  default     = null
+}
+
 variable "admin_username" {
   description = "Administrator account."
   type        = string
